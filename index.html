@@ -60,6 +60,59 @@
   .manq{font-weight:bold;color:#c00;margin:4px 0}
   .etiquette{font-size:12px;font-weight:bold;text-transform:uppercase}
   .petit{font-size:13px;color:#555}
+  /* Intrusion */
+  button.sombre{background:#3b2f63}
+  .silence{background:#fff3cd;border:3px solid #c90;border-radius:10px;padding:10px;font-size:18px;line-height:1.35}
+  .situations{display:grid;grid-template-columns:1fr;gap:6px;border-radius:12px;padding:4px;margin:6px 0}
+  .situations button{background:#e8ebf5;color:#1d2f5c;border:3px solid #8a96bd;font-size:20px;padding:16px}
+  .situations button.choisi{background:#1d2f5c;color:#fff;border-color:#1d2f5c}
+  .lib{font-weight:bold;margin-top:8px}
+  .pas{display:flex;gap:6px;align-items:center}
+  .pas button{flex:none;width:72px;font-size:28px;padding:8px}
+  .pas input{text-align:center;font-size:24px;font-weight:bold}
+  details{margin:10px 0;border:1px solid #bbb;border-radius:10px;padding:6px 10px}
+  summary{font-size:18px;font-weight:bold;padding:8px 0}
+  .item{display:flex;gap:12px;align-items:flex-start;padding:12px 6px;border-bottom:1px solid #ccc;font-size:19px;line-height:1.3}
+  .item input{flex:none;width:30px;height:30px;margin:0}
+  .item.fait span{text-decoration:line-through;opacity:.6}
+  .progres{font-weight:bold;font-size:20px;margin:10px 0}
+  .repart{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+  .repart div{background:rgba(255,255,255,.14);border-radius:10px;padding:8px 14px;min-width:120px}
+  .repart b{display:block;font-size:30px}
+  .colonnes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;align-items:start}
+  .colonne h3{margin:4px 0;font-size:19px;text-align:center;background:#1d2f5c;color:#fff;border-radius:8px;padding:6px}
+  .colonne .carte{margin:6px 0}
+  .fiche{font-size:20px;line-height:1.45}
+  .fiche h3{margin:14px 0 2px;color:#c00}
+  /* Mode discret (intrusion) : écran sombre, peu lumineux, sans animation */
+  body.discret{background:#0b0b0b;color:#c8c8c8}
+  body.discret h1{color:#b06060}
+  body.discret button{background:#26304f;color:#d6d6d6}
+  body.discret .jaune{background:#6b5a14;color:#eee}
+  body.discret .rouge{background:#6e1c1c}
+  body.discret .gris{background:#3a3a3a}
+  body.discret input,body.discret select,body.discret textarea{background:#1a1a1a;color:#ddd;border-color:#555}
+  body.discret .situations button{background:#1d2233;color:#cfcfcf;border-color:#44507a}
+  body.discret .situations button.choisi{background:#44507a;color:#fff}
+  body.discret details,body.discret .item{border-color:#444}
+  body.discret .silence,body.discret .secu{background:#2a2410;border-color:#8a6d1c;color:#e0d6b0}
+  body.discret .carte{background:#161616;border-color:#444}
+  body.discret .carte.ok{background:#14261a}
+  body.discret .cadre{background:#161616}
+  body.discret .cadre.rouge h2{color:#e07070}
+  body.discret .cadre.orange h2{color:#e0a060}
+  body.discret .cadre.vert h2{color:#70c070}
+  body.discret .cadre.neutre{border-color:#5a6aa0}
+  body.discret .total{background:#10162b}
+  body.discret .petit{color:#999}
+  body.discret .manque{background:#4a1515 !important}
+  body.discret #message{color:#111}
+  body.discret .puces span{background:#222;color:#ddd}
+  body.discret .alerte{background:#3a1515}
+  body.discret .feu{background:#3a2a10}
+  body.discret .hors{background:#222;color:#aaa}
+  body.discret .manq{color:#ff8f8f}
+  body.discret .cadre.rouge{border-color:#b33}
 </style>
 </head>
 <body>
@@ -73,9 +126,12 @@
 </section>
 
 <section id="accueil">
-  <h1>ALERTE INCENDIE</h1>
+  <h1>A.L.E.R.T.E</h1>
+  <div id="bandeau" class="cadre rouge" style="display:none"></div>
   <p>Seuls les adultes <b>en charge d'élèves</b> au moment de l'alerte font une déclaration.</p>
-  <button class="rouge" onclick="ouvrirDeclaration()">DÉCLARER MES EFFECTIFS</button>
+  <button class="rouge" onclick="ouvrirDeclaration()">🔥 ALERTE INCENDIE : DÉCLARER MES EFFECTIFS</button>
+  <button class="sombre" onclick="ouvrirIntrusion()">🔒 ALERTE INTRUSION : DÉCLARER MA SITUATION</button>
+  <button id="btnCheck" class="jaune" onclick="voirChecklist()" style="display:none">MA CHECK-LIST INTRUSION</button>
   <button id="btnMes" onclick="voirMesDeclarations()" style="display:none">MES DÉCLARATIONS</button>
   <button onclick="moduleAdmin()">MODULE ADMINISTRATEUR</button>
   <button class="gris" onclick="deconnexion()">DÉCONNEXION</button>
@@ -109,6 +165,58 @@
   <button onclick="retourDeclaration()">RETOUR</button>
 </section>
 
+<section id="intrusion">
+  <h1 id="titreI">Intrusion</h1>
+  <div class="silence"><b>Silence. Téléphone en silencieux.</b><br>Appelez le 17 ou le 112 : l'application ne prévient pas les secours.</div>
+  <div class="lib">Ma classe</div>
+  <select id="i_classe"></select>
+  <div class="lib">Ma situation</div>
+  <div id="i_sit" class="situations">
+    <button type="button" data-v="CONFINÉ" onclick="choisirSituation('CONFINÉ')">🔒 CONFINÉ(E) dans ma salle</button>
+    <button type="button" data-v="ÉVACUÉ" onclick="choisirSituation('ÉVACUÉ')">🏃 ÉVACUÉ(E) hors de l'école</button>
+    <button type="button" data-v="EXPOSÉ" onclick="choisirSituation('EXPOSÉ')">⚠️ EXPOSÉ(E) : je ne peux pas me confiner</button>
+  </div>
+  <input type="hidden" id="i_situation">
+  <div class="lib">Élèves avec moi</div>
+  <div class="pas"><button type="button" onclick="pas('i_eleves',-1)">−</button><input id="i_eleves" type="number" inputmode="numeric" min="0" placeholder="0"><button type="button" onclick="pas('i_eleves',1)">+</button></div>
+  <div class="lib">Adultes avec moi (moi compris)</div>
+  <div class="pas"><button type="button" onclick="pas('i_adultes',-1)">−</button><input id="i_adultes" type="number" inputmode="numeric" min="0" placeholder="0"><button type="button" onclick="pas('i_adultes',1)">+</button></div>
+  <div class="lib">Élèves manquants</div>
+  <div class="pas"><button type="button" onclick="pas('i_manquants',-1)">−</button><input id="i_manquants" type="number" inputmode="numeric" min="0" placeholder="0 si aucun"><button type="button" onclick="pas('i_manquants',1)">+</button></div>
+  <details id="i_details">
+    <summary>Plus de détails (facultatif)</summary>
+    <div class="lib">Élèves blessés (sans les noms)</div>
+    <div class="pas"><button type="button" onclick="pas('i_blesses',-1)">−</button><input id="i_blesses" type="number" inputmode="numeric" min="0" placeholder="0"><button type="button" onclick="pas('i_blesses',1)">+</button></div>
+    <label class="coche"><input type="checkbox" id="i_urgence">Urgence médicale (secours nécessaires)</label>
+    <div class="lib">Porte</div>
+    <select id="i_porte"><option value="">Non précisé</option><option>Verrouillée</option><option>Verrouillée et barricadée</option><option>Non verrouillable</option></select>
+    <div class="lib">Intrus</div>
+    <select id="i_intrus"><option value="">Rien signalé</option><option value="ENTENDU">Intrus ENTENDU</option><option value="VU">Intrus VU</option></select>
+    <textarea id="i_commentaire" placeholder="Intrus : où, description. Ou tout autre commentaire."></textarea>
+    <textarea id="i_noms" placeholder="Noms des élèves manquants"></textarea>
+    <input id="i_lieu" placeholder="Lieu (par défaut : salle de classe)">
+    <input id="i_nom" placeholder="Votre nom">
+    <label class="coche"><input type="checkbox" id="i_dg">J'ai en charge un demi-groupe</label>
+    <label class="coche"><input type="checkbox" id="i_hors">Mon groupe est hors de l'établissement (sortie)</label>
+  </details>
+  <div id="i_conflit"></div>
+  <button id="i_envoyer" class="jaune" onclick="envoyerIntrusion()">ENVOYER</button>
+  <button onclick="retourIntrusion()">RETOUR</button>
+</section>
+
+<section id="checklist">
+  <h1 id="titreC">Ma check-list</h1>
+  <div class="silence"><b>Restez silencieux. Téléphone en silencieux. N'ouvrez à personne.</b><br>Attendez la levée d'alerte.</div>
+  <div id="resumeI" class="carte ok"></div>
+  <h2>Ma check-list</h2>
+  <p class="petit">Cette liste est privée : elle reste sur votre téléphone et n'est vue de personne.</p>
+  <div id="liste"></div>
+  <div id="progres" class="progres"></div>
+  <button class="jaune" onclick="majIntrusion()">METTRE À JOUR MA DÉCLARATION</button>
+  <button onclick="autreIntrusion()">DÉCLARER UNE AUTRE CLASSE</button>
+  <button class="gris" onclick="montrer('accueil')">ACCUEIL</button>
+</section>
+
 <section id="mesdecl">
   <h1 id="titreMes">Mes déclarations</h1>
   <div id="securite" class="carte secu" style="display:none">
@@ -121,7 +229,7 @@
 </section>
 
 <section id="fin">
-  <h1 style="color:#2e8b2e">✔ FIN D'ALERTE</h1>
+  <h1 id="titreFin" style="color:#2e8b2e">✔ FIN D'ALERTE</h1>
   <div class="carte ok" style="font-size:21px;line-height:1.4">
     <b>L'alerte est terminée.</b><br>
     Suivez les consignes de la direction.
@@ -141,14 +249,46 @@
     <button onclick="admin('FIN', 'EXERCICE')">C'était un EXERCICE</button>
     <button class="rouge" onclick="admin('FIN', 'ALERTE RÉELLE')">C'était une ALERTE RÉELLE</button>
   </div>
-  <button class="admin jaune" onclick="admin('FIN')">Admin : FIN D'ALERTE et envoi</button>
+  <button class="admin jaune" id="btnFin" onclick="admin('FIN')">Admin : FIN D'ALERTE et envoi</button>
+  <button class="admin sombre" id="btnFiche" onclick="voirFiche()" style="display:none">FICHE POUR LES SECOURS</button>
+  <button class="admin gris" onclick="basculerSombre()">Affichage sombre / clair</button>
   <button onclick="montrer('accueil')">RETOUR</button>
+</section>
+
+<section id="fiche">
+  <h1>Fiche pour les secours</h1>
+  <div id="ficheContenu" class="fiche"></div>
+  <button onclick="voirTableau()">RETOUR AU TABLEAU DE BORD</button>
 </section>
 
 <script>
 var code = '', role = '', requete = '', edition = '', mesIds = [], minuteur = null;
-var veilleId = null, alerteVue = false, dernierMode = '';
+var veilleId = null, alerteVue = false, dernierMode = '', typeVeille = '', dernierType = '', derniere = null;
+var module_ = 'incendie', sombre = false, etatI = { situation: '', resume: '', coches: {} };
 var OBLIGATOIRES = ['statut', 'classe', 'lieu', 'eleves', 'adultes', 'manquants'];
+var OBLIG_I = ['i_classe', 'i_sit', 'i_eleves', 'i_adultes', 'i_manquants'];
+var CHECKLISTS = {
+  'CONFINÉ': [
+    ['Immédiat', ['Porte fermée à clé ou verrouillée', 'Porte barricadée (tables, armoires) si possible',
+      'Lumières éteintes, stores ou rideaux fermés', 'Élèves éloignés des portes et des fenêtres, assis ou couchés au sol',
+      'Silence demandé, téléphones en silencieux et sans vibration']],
+    ['Ensuite', ["Appel fait : tous les élèves sont présents (sinon, manquants déclarés)", 'Blessés repérés, premiers soins si nécessaire',
+      'Élèves rassurés et calmes', "Je n'ouvre à personne, sauf aux forces de l'ordre clairement identifiées",
+      "J'attends la levée d'alerte de la direction"]]
+  ],
+  'ÉVACUÉ': [
+    ['Immédiat', ['Mon groupe est avec moi et nous restons ensemble', 'Nous avons rejoint le point de rassemblement prévu (ou un lieu sûr éloigné)',
+      "Je ne retourne pas dans l'école"]],
+    ['Ensuite', ['Appel fait : tous les élèves sont présents (sinon, manquants déclarés)', "Élèves rassurés et calmes, à l'abri des regards",
+      'Téléphones en silencieux', "J'attends les consignes de la direction ou des forces de l'ordre"]]
+  ],
+  'EXPOSÉ': [
+    ['Immédiat', ["Je mets mon groupe à l'abri, hors de vue", "Si la voie est sûre : fuite vers un lieu verrouillable ou hors de l'établissement",
+      'Élèves silencieux, baissés, hors de vue', 'Téléphones en silencieux et sans vibration']],
+    ['Ensuite', ['Appel fait (sinon, manquants déclarés)', 'Blessés repérés, premiers soins si nécessaire',
+      "J'attends la levée d'alerte ou les consignes des forces de l'ordre"]]
+  ]
+};
 function $(id) { return document.getElementById(id); }
 
 /* Mémoire du téléphone : jamais indispensable (elle peut être vide ou bloquée). */
@@ -162,6 +302,21 @@ function chargerIds() {
 function sauverIds() {
   try { localStorage.setItem('alerteIds', JSON.stringify(mesIds.slice(-50))); } catch (e) {}
 }
+// La check-list reste privée : elle n'est jamais envoyée au serveur.
+function chargerEtatI() {
+  try {
+    var v = JSON.parse(localStorage.getItem('alerteChecklist') || 'null');
+    if (v && typeof v.situation === 'string' && v.coches && typeof v.coches === 'object') etatI = v;
+  } catch (e) {}
+  if (!mesIds.length) etatI = { situation: '', resume: '', coches: {} };
+}
+function sauverEtatI() {
+  try { localStorage.setItem('alerteChecklist', JSON.stringify(etatI)); } catch (e) {}
+}
+function effacerEtatI() {
+  etatI = { situation: '', resume: '', coches: {} };
+  sauverEtatI();
+}
 
 function message(texte, couleur) {
   var m = $('message');
@@ -171,10 +326,15 @@ function message(texte, couleur) {
 }
 function montrer(id) {
   clearInterval(minuteur);
-  if (id === 'tableau' && role !== 'admin') id = 'accueil'; // le serveur refuse aussi
-  document.body.classList.toggle('large', id === 'tableau');
+  if ((id === 'tableau' || id === 'fiche') && role !== 'admin') id = 'accueil'; // le serveur refuse aussi
+  document.body.classList.toggle('large', id === 'tableau' || id === 'fiche');
+  var discretIntrusion = module_ === 'intrusion' && ['intrusion', 'checklist', 'mesdecl'].indexOf(id) >= 0;
+  document.body.classList.toggle('discret', discretIntrusion || (sombre && (id === 'tableau' || id === 'fiche')));
   document.querySelectorAll('section').forEach(function (s) { s.style.display = s.id === id ? 'block' : 'none'; });
-  if (id === 'accueil') $('btnMes').style.display = mesIds.length ? 'block' : 'none';
+  if (id === 'accueil') {
+    $('btnMes').style.display = mesIds.length ? 'block' : 'none';
+    $('btnCheck').style.display = mesIds.length && etatI.situation ? 'block' : 'none';
+  }
   message('');
   window.scrollTo(0, 0);
 }
@@ -235,14 +395,28 @@ function connecter() {
     // Le code administrateur n'est jamais gardé sur le téléphone.
     memoire(role === 'admin' ? '' : code);
     remplir('classe', 'Votre classe...', r.classes);
+    remplir('i_classe', 'Ma classe...', r.classes);
     remplir('lieu', 'Où êtes-vous ?', r.lieux);
     montrer('accueil');
+    majBandeau();
     if (mesIds.length) demarrerVeille(false);
   }, function () { $('connexion').style.display = 'block'; });
 }
+// Indique sur l'accueil quelle alerte est en cours, pour que chacun ouvre le bon module.
+function majBandeau() {
+  serveur('etatAlerte', [code], function (r) {
+    var b = $('bandeau');
+    b.textContent = '';
+    if (!r.ouvert) { b.style.display = 'none'; return; }
+    b.style.display = 'block';
+    el('h2', '', 'ALERTE EN COURS : ' + (r.type === 'intrusion' ? 'INTRUSION' : 'INCENDIE'), b);
+    el('div', '', r.type === 'intrusion' ? 'Utilisez le bouton INTRUSION. Restez silencieux.' : "Utilisez le bouton INCENDIE.", b);
+  }, null, true);
+}
 
 /* ---------- Fin d'alerte : les téléphones qui ont déclaré sont prévenus ---------- */
-function demarrerVeille(certain) {
+function demarrerVeille(certain, type) {
+  if (type) typeVeille = type;
   if (veilleId) return;
   alerteVue = !!certain;
   veilleId = setInterval(verifierFin, 15000);
@@ -255,14 +429,18 @@ function arreterVeille() {
 }
 function verifierFin() {
   serveur('etatAlerte', [code], function (r) {
-    if (r.ouvert) { alerteVue = true; return; }
-    var etait = alerteVue;
+    if (r.ouvert) { alerteVue = true; typeVeille = r.type || typeVeille; return; }
+    var etait = alerteVue, intrusion = typeVeille === 'intrusion';
     arreterVeille();
     mesIds = [];
     sauverIds();
+    effacerEtatI();
     if (!etait) return;   // alerte déjà terminée avant l'ouverture de cette page : rien à annoncer
+    $('titreFin').textContent = intrusion ? '✔ ALERTE LEVÉE' : "✔ FIN D'ALERTE";
+    module_ = 'incendie';
     montrer('fin');
-    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {}
+    // Pendant une intrusion, aucune vibration : elle pourrait trahir une cachette.
+    if (!intrusion) { try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {} }
   }, null, true);
 }
 
@@ -288,10 +466,12 @@ function preparerNouvelle() {
   majEdition();
 }
 function ouvrirDeclaration() {
+  module_ = 'incendie';
   if (edition) preparerNouvelle();
   montrer('declaration');
 }
 function nouvelleDeclaration() {
+  if (module_ === 'intrusion') return autreIntrusion();
   preparerNouvelle();
   montrer('declaration');
 }
@@ -339,44 +519,200 @@ function envoyer(choix) {
   $('envoyer').disabled = true;
   message('Envoi en cours...');
   serveur('declarer', [code, d], function (r) {
-    $('envoyer').disabled = false;
-    $('conflit').textContent = '';
-    if (r.termine) {
-      preparerNouvelle();
-      montrer('accueil');
-      return message("L'alerte est terminée : votre correction n'a pas été enregistrée.", '#ffb3b3');
-    }
-    if (r.conflit) {
-      if (!r.conflit.length) return message("Cette déclaration n'existe plus. Faites une nouvelle déclaration.", '#ffb3b3');
-      return demander(r.conflit);
-    }
-    var ancien = choixEff && choixEff !== 'AJOUT' ? choixEff : '';
-    mesIds = mesIds.filter(function (i) { return i !== ancien; });
-    mesIds.push(r.id);
-    sauverIds();
-    preparerNouvelle();
-    demarrerVeille(true);
-    voirMesDeclarations(true, !!ancien);
+    traiterReponse(r, {
+      choixEff: choixEff, btn: 'envoyer', conflit: 'conflit', relancer: envoyer, preparer: preparerNouvelle,
+      suite: function (correction) { demarrerVeille(true, 'incendie'); voirMesDeclarations(true, correction); }
+    });
   }, function () {
     $('envoyer').disabled = false;
     message('NON CONFIRMÉ. Appuyez de nouveau sur VALIDER. Sinon, signalez vos effectifs de vive voix.', '#ffb3b3');
   });
 }
-function demander(liste) {
+// Traitement commun de la réponse du serveur à une déclaration (incendie ou intrusion).
+function traiterReponse(r, o) {
+  $(o.btn).disabled = false;
+  $(o.conflit).textContent = '';
+  if (r.termine) {
+    o.preparer();
+    montrer('accueil');
+    return message("L'alerte est terminée : votre correction n'a pas été enregistrée.", '#ffb3b3');
+  }
+  if (r.bloque) {
+    o.preparer();
+    montrer('accueil');
+    majBandeau();
+    return message('Une alerte INTRUSION est en cours. Utilisez le bouton INTRUSION.', '#ffb3b3');
+  }
+  if (r.conflit) {
+    if (!r.conflit.length) return message("Cette déclaration n'existe plus. Faites une nouvelle déclaration.", '#ffb3b3');
+    return demander(r.conflit, $(o.conflit), o.relancer);
+  }
+  var ancien = o.choixEff && o.choixEff !== 'AJOUT' ? o.choixEff : '';
+  mesIds = mesIds.filter(function (i) { return i !== ancien; });
+  mesIds.push(r.id);
+  sauverIds();
+  o.preparer();
+  o.suite(!!ancien);
+}
+function demander(liste, zone, relancer) {
   message('Cette classe a déjà une déclaration. Choisissez en bas de la page.');
-  var zone = $('conflit');
   liste.forEach(function (x) {
     bouton(zone, 'CORRIGER celle de ' + (x.nom || x.statut) + ' à ' + x.heure + ' (' + x.eleves + ' élèves, ' +
-      x.manquants + ' manquant(s))', function () { envoyer(x.ID); });
+      x.manquants + ' manquant(s))', function () { relancer(x.ID); });
   });
-  bouton(zone, 'AJOUTER un autre groupe de cette classe', function () { envoyer('AJOUT'); });
+  bouton(zone, 'AJOUTER un autre groupe de cette classe', function () { relancer('AJOUT'); });
   zone.scrollIntoView();
+}
+
+/* ---------- Intrusion : déclaration courte, check-list privée ---------- */
+function choisirSituation(v) {
+  $('i_situation').value = v;
+  document.querySelectorAll('#i_sit button').forEach(function (b) { b.classList.toggle('choisi', b.getAttribute('data-v') === v); });
+  $('i_sit').classList.remove('manque');
+}
+function pas(id, delta) {
+  var e = $(id);
+  var v = e.value === '' ? (delta > 0 ? 1 : 0) : Math.max(0, Math.min(999, parseInt(e.value, 10) + delta));
+  e.value = String(v);
+  e.classList.remove('manque');
+}
+function surlignerI(ids) {
+  OBLIG_I.forEach(function (c) { $(c).classList.toggle('manque', ids.indexOf(c) >= 0); });
+}
+function preparerNouvelleI() {
+  edition = '';
+  requete = '';
+  ['i_eleves', 'i_adultes', 'i_manquants', 'i_blesses', 'i_noms', 'i_commentaire', 'i_lieu', 'i_nom'].forEach(function (c) { $(c).value = ''; });
+  $('i_classe').value = '';
+  $('i_classe').disabled = false;
+  ['i_urgence', 'i_dg', 'i_hors'].forEach(function (c) { $(c).checked = false; });
+  $('i_porte').value = '';
+  $('i_intrus').value = '';
+  $('i_details').open = false;
+  $('i_conflit').textContent = '';
+  choisirSituation('');
+  surlignerI([]);
+  $('titreI').textContent = 'Intrusion : ma déclaration';
+  $('i_envoyer').textContent = 'ENVOYER';
+}
+function ouvrirIntrusion() {
+  module_ = 'intrusion';
+  if (edition) preparerNouvelleI();
+  if (!$('titreI').textContent || $('titreI').textContent === 'Intrusion') preparerNouvelleI();
+  montrer('intrusion');
+}
+function autreIntrusion() {
+  module_ = 'intrusion';
+  preparerNouvelleI();
+  etatI.coches = {};                    // une autre classe : check-list à refaire
+  sauverEtatI();
+  montrer('intrusion');
+}
+function retourIntrusion() {
+  var etaitCorrection = !!edition;
+  preparerNouvelleI();
+  if (etaitCorrection && etatI.situation) voirChecklist(); else montrer('accueil');
+}
+function majIntrusion() {
+  // Mettre à jour = corriger sa propre déclaration
+  module_ = 'intrusion';
+  voirMesDeclarations();
+}
+function corrigerI(x) {
+  module_ = 'intrusion';
+  preparerNouvelleI();
+  edition = x.ID;
+  $('i_classe').value = x.classe;
+  $('i_classe').disabled = true;
+  choisirSituation(x.situation);
+  $('i_eleves').value = x.eleves; $('i_adultes').value = x.adultes; $('i_manquants').value = x.manquants;
+  $('i_blesses').value = x.blesses ? x.blesses : '';
+  $('i_urgence').checked = !!x.urgence;
+  $('i_porte').value = x.porte; $('i_intrus').value = x.intrus;
+  $('i_noms').value = x.noms; $('i_commentaire').value = x.commentaire;
+  $('i_lieu').value = (x.lieu === 'Salle de classe' || x.lieu === 'Non précisé') ? '' : x.lieu;
+  $('i_nom').value = x.nom;
+  $('i_dg').checked = !!x.dg; $('i_hors').checked = !!x.hors;
+  $('i_details').open = !!(x.blesses || x.porte || x.intrus || x.noms || x.commentaire || x.dg || x.hors);
+  $('titreI').textContent = 'Intrusion : corriger ma déclaration';
+  $('i_envoyer').textContent = 'ENREGISTRER LA CORRECTION';
+  montrer('intrusion');
+}
+function envoyerIntrusion(choix) {
+  var valeurs = { i_classe: $('i_classe').value, i_sit: $('i_situation').value, i_eleves: $('i_eleves').value,
+    i_adultes: $('i_adultes').value, i_manquants: $('i_manquants').value };
+  var vides = OBLIG_I.filter(function (c) { return valeurs[c] === ''; });
+  surlignerI(vides);
+  if (vides.length) {
+    try { $(vides[0]).scrollIntoView(); } catch (e) {}
+    return message('Complétez les champs entourés en rouge.');
+  }
+  if (!requete) requete = Date.now() + '-' + Math.random();
+  var choixEff = choix || edition;
+  var d = {
+    type: 'intrusion', requete: requete, choix: choixEff, situation: valeurs.i_sit, classe: valeurs.i_classe,
+    eleves: valeurs.i_eleves, adultes: valeurs.i_adultes, manquants: valeurs.i_manquants,
+    blesses: $('i_blesses').value, urgence: $('i_urgence').checked, porte: $('i_porte').value, intrus: $('i_intrus').value,
+    noms: $('i_noms').value, commentaire: $('i_commentaire').value, lieu: $('i_lieu').value, nom: $('i_nom').value,
+    dg: $('i_dg').checked, hors: $('i_hors').checked
+  };
+  $('i_envoyer').disabled = true;
+  message('Envoi en cours...');
+  serveur('declarer', [code, d], function (r) {
+    traiterReponse(r, {
+      choixEff: choixEff, btn: 'i_envoyer', conflit: 'i_conflit', relancer: envoyerIntrusion, preparer: preparerNouvelleI,
+      suite: function (correction) {
+        demarrerVeille(true, 'intrusion');
+        etatI.situation = d.situation;
+        etatI.resume = d.classe + ' - ' + d.situation + ' - ' + d.eleves + ' élèves, ' + d.adultes + ' adulte(s), ' + d.manquants + ' manquant(s)';
+        sauverEtatI();
+        voirChecklist(true, correction);
+      }
+    });
+  }, function () {
+    $('i_envoyer').disabled = false;
+    message('NON CONFIRMÉ. Appuyez de nouveau sur ENVOYER. Sinon, signalez-vous de vive voix dès que possible.', '#ffb3b3');
+  });
+}
+function voirChecklist(apres, correction) {
+  if (!etatI.situation || !CHECKLISTS[etatI.situation]) return montrer('accueil');
+  module_ = 'intrusion';
+  $('titreC').textContent = apres ? (correction ? '✔ Mise à jour enregistrée' : '✔ Déclaration enregistrée') : 'Ma check-list';
+  $('resumeI').textContent = etatI.resume;
+  var zone = $('liste');
+  zone.textContent = '';
+  var total = 0;
+  CHECKLISTS[etatI.situation].forEach(function (groupe, g) {
+    el('h3', '', groupe[0], zone);
+    groupe[1].forEach(function (texte, i) {
+      var cle = g + '-' + i;
+      total++;
+      var ligne = el('label', 'item' + (etatI.coches[cle] ? ' fait' : ''), null, zone);
+      var c = el('input', '', null, ligne);
+      c.type = 'checkbox';
+      c.checked = !!etatI.coches[cle];
+      el('span', '', texte, ligne);
+      c.onchange = function () {
+        etatI.coches[cle] = c.checked;
+        ligne.classList.toggle('fait', c.checked);
+        sauverEtatI();
+        progres(total);
+      };
+    });
+  });
+  progres(total);
+  montrer('checklist');
+}
+function progres(total) {
+  var n = 0;
+  Object.keys(etatI.coches).forEach(function (k) { if (etatI.coches[k]) n++; });
+  $('progres').textContent = n >= total ? '✔ Tout est fait : ' + n + ' / ' + total : 'Fait : ' + n + ' / ' + total;
 }
 
 /* ---------- Mes déclarations (écran affiché après un envoi) ---------- */
 function voirMesDeclarations(apres, correction) {
   montrer('mesdecl');
-  $('securite').style.display = apres ? 'block' : 'none';
+  $('securite').style.display = apres && module_ === 'incendie' ? 'block' : 'none';
   $('titreMes').textContent = apres ? (correction ? '✔ Correction enregistrée' : '✔ Déclaration enregistrée') : 'Mes déclarations';
   var zone = $('mes');
   zone.textContent = 'Chargement...';
@@ -384,10 +720,15 @@ function voirMesDeclarations(apres, correction) {
     zone.textContent = '';
     if (!r.ouvert) return carte("L'alerte est terminée.", '', zone);
     if (!r.lignes.length) return carte('Aucune déclaration à afficher.', '', zone);
+    // Le module (incendie ou intrusion) suit l'alerte réellement en cours.
+    var intrusion = r.lignes.some(function (x) { return !!x.situation; });
+    if (intrusion !== (module_ === 'intrusion')) { module_ = intrusion ? 'intrusion' : 'incendie'; montrer('mesdecl'); }
     r.lignes.forEach(function (x) {
-      var c = carte(x.classe + (x.dg ? ' (demi-groupe)' : '') + ' - ' + x.lieu + '\n' + x.eleves + ' élèves, ' +
-        x.adultes + ' adulte(s), ' + x.manquants + ' manquant(s)\nEnvoyée à ' + x.heure, 'ok', zone);
-      bouton(c, 'CORRIGER', function () { corriger(x); });
+      var intr = !!x.situation;
+      var c = carte(x.classe + (x.dg ? ' (demi-groupe)' : '') + ' - ' + (intr ? x.situation + ' - ' : '') + x.lieu + '\n' + x.eleves + ' élèves, ' +
+        x.adultes + ' adulte(s), ' + x.manquants + ' manquant(s)' + (x.blesses ? ', ' + x.blesses + ' blessé(s)' : '') +
+        '\nEnvoyée à ' + x.heure, 'ok', zone);
+      bouton(c, 'CORRIGER', function () { if (intr) corrigerI(x); else corriger(x); });
     });
   });
 }
@@ -400,9 +741,12 @@ function deconnexion() {
   document.body.classList.remove('admin-role');
   memoire('');                       // le téléphone n'ouvrira plus l'application tout seul
   preparerNouvelle();
+  preparerNouvelleI();
+  module_ = 'incendie'; sombre = false;
   ['statut', 'nom', 'lieu'].forEach(function (c) { $(c).value = ''; });
   $('code').value = ''; $('codeAdmin').value = '';
-  $('contenu').textContent = ''; $('mes').textContent = '';   // rien d'affiché ne reste en mémoire
+  $('contenu').textContent = ''; $('mes').textContent = ''; $('ficheContenu').textContent = ''; $('liste').textContent = '';
+  derniere = null;                                            // rien d'affiché ne reste en mémoire
   montrer('connexion');
 }
 function moduleAdmin() {
@@ -433,22 +777,28 @@ function actualiser() {
   serveur('tableauDeBord', [code], function (s) {
     var z = $('contenu');
     z.textContent = '';
-    if (!s.ouvert) { dernierMode = ''; return carte('Aucune alerte en cours.'); }
+    if (!s.ouvert) { dernierMode = ''; dernierType = ''; derniere = null; $('btnFiche').style.display = 'none'; return carte('Aucune alerte en cours.'); }
     dernierMode = s.mode;
+    dernierType = s.type;
+    derniere = s;
+    var intr = s.type === 'intrusion';
+    $('btnFin').textContent = intr ? "Admin : LEVÉE D'ALERTE et envoi" : "Admin : FIN D'ALERTE et envoi";
+    $('btnFiche').style.display = intr ? 'block' : 'none';
     var precise = s.mode === 'EXERCICE' || s.mode === 'ALERTE RÉELLE';
 
     // En-tête : type d'alerte
     var tete = el('div', 'cadre ' + (precise ? 'neutre' : 'orange'), null, z);
-    el('h2', '', precise ? s.mode : "TYPE D'ALERTE À PRÉCISER", tete);
+    el('h2', '', (intr ? 'INTRUSION - ' : '') + (precise ? s.mode : "TYPE D'ALERTE À PRÉCISER"), tete);
     if (!precise) el('div', '', "Exercice ou alerte réelle ? Choisissez avec les boutons en bas de page (obligatoire avant l'envoi du compte rendu).", tete);
     el('div', 'petit', 'Début : ' + s.debut + ' - actualisé à ' + new Date().toLocaleTimeString('fr-FR'), tete);
 
     // Nombre total de personnes dans l'établissement
     var t = el('div', 'total', null, z);
-    el('div', 'titre', "PERSONNES DANS L'ÉTABLISSEMENT", t);
+    el('div', 'titre', intr ? 'PERSONNES COMPTÉES' : "PERSONNES DANS L'ÉTABLISSEMENT", t);
     el('div', 'nombre', String(s.personnes), t);
     el('div', 'detail', s.eleves + ' élèves + ' + s.adultes + ' adultes', t);
     if (s.nbHors) el('div', 'petit', 'Non comptés (hors établissement) : ' + s.horsEleves + ' élèves, ' + s.horsAdultes + ' adultes', t);
+    if (intr) return dessinerIntrusion(s, z, t);
 
     // Feu / fumée
     s.lignes.filter(function (x) { return x.feu; }).forEach(function (x) {
@@ -491,6 +841,126 @@ function actualiser() {
     });
   });
 }
+/* ---------- Tableau de bord : intrusion ---------- */
+function cadreI(z, classe, titre, lignes) {
+  var c = el('div', 'cadre ' + classe, null, z);
+  el('h2', '', titre, c);
+  (lignes || []).forEach(function (l) { el('div', '', l, c); });
+  return c;
+}
+function dessinerIntrusion(s, z, total) {
+  var rep_ = el('div', 'repart', null, total);
+  [['🔒 Confinés', 'CONFINÉ'], ['🏃 Évacués', 'ÉVACUÉ'], ['⚠️ Exposés', 'EXPOSÉ']].forEach(function (g) {
+    var d = el('div', '', null, rep_);
+    el('b', '', String(s.parSituation[g[1]].personnes), d);
+    el('span', '', g[0] + ' (' + s.parSituation[g[1]].classes + ' groupe(s))', d);
+  });
+
+  // Intrus
+  if (s.intrus.length) {
+    cadreI(z, 'rouge', '🚨 INTRUS SIGNALÉ', s.intrus.map(function (x) {
+      return x.heure + ' - ' + x.classe + ' (' + x.lieu + ') : intrus ' + x.intrus + (x.commentaire ? ' - ' + x.commentaire : '');
+    }));
+  } else cadreI(z, 'vert', 'Aucun intrus signalé');
+
+  // Blessés
+  if (s.blesses) {
+    cadreI(z, 'rouge', 'BLESSÉS : ' + s.blesses + (s.urgences ? ' - URGENCE MÉDICALE' : ''),
+      s.lignes.filter(function (x) { return x.blesses; }).map(function (x) {
+        return x.classe + ' : ' + x.blesses + (x.urgence ? ' - URGENCE MÉDICALE' : '') + ' (' + x.heure + ')';
+      }));
+  } else cadreI(z, 'vert', 'Aucun blessé déclaré');
+
+  // Manquants
+  var avec = s.lignes.filter(function (x) { return x.manquants > 0; });
+  if (s.manquants) {
+    cadreI(z, 'rouge', 'MANQUANTS : ' + s.manquants, avec.map(function (x) {
+      return x.classe + (x.hors ? ' (hors établissement)' : '') + ' : ' + x.manquants + ' - ' + (x.noms || 'noms non précisés');
+    }));
+  } else cadreI(z, 'vert', 'MANQUANTS : 0');
+
+  // Groupes exposés et portes non verrouillables
+  var exposes = s.lignes.filter(function (x) { return x.situation === 'EXPOSÉ'; });
+  if (exposes.length) {
+    cadreI(z, 'rouge', 'GROUPES EXPOSÉS : ' + exposes.length, exposes.map(function (x) { return x.classe + ' (' + x.lieu + ') à ' + x.heure; }));
+  }
+  if (s.portesOuvertes.length) {
+    cadreI(z, 'orange', 'PORTES NON VERROUILLABLES : ' + s.portesOuvertes.length,
+      s.portesOuvertes.map(function (x) { return x.classe + ' (' + x.lieu + ')'; }));
+  }
+
+  // Classes sans déclaration
+  var sd = el('div', 'cadre ' + (s.sansDeclaration.length ? 'orange' : 'vert'), null, z);
+  el('h2', '', 'CLASSES SANS DÉCLARATION : ' + s.sansDeclaration.length, sd);
+  if (!s.sansDeclaration.length) el('div', '', 'Toutes les classes ont déclaré', sd);
+  else {
+    var puces = el('div', 'puces', null, sd);
+    s.sansDeclaration.forEach(function (c) { el('span', '', c, puces); });
+  }
+
+  // Les classes en colonnes, selon leur situation
+  var rang = function (c) { var i = s.classesOrdre.indexOf(c); return i < 0 ? 999 : i; };
+  var cols = el('div', 'colonnes', null, z);
+  [['🔒 CONFINÉS', 'CONFINÉ'], ['🏃 ÉVACUÉS', 'ÉVACUÉ'], ['⚠️ EXPOSÉS', 'EXPOSÉ']].forEach(function (g) {
+    var col = el('div', 'colonne', null, cols);
+    el('h3', '', g[0], col);
+    s.lignes.filter(function (x) { return x.situation === g[1]; })
+      .sort(function (a, b) { return rang(a.classe) - rang(b.classe); }).forEach(function (x) {
+        var forte = x.manquants || x.urgence || x.intrus === 'VU';
+        var c = el('div', 'carte ' + (forte ? 'alerte' : (x.situation === 'EXPOSÉ' || x.porte === 'Non verrouillable') ? 'feu' : x.hors ? 'hors' : 'ok'), null, col);
+        el('div', 'nomClasse', x.classe + (x.dg ? ' (demi-groupe)' : ''), c);
+        if (x.hors) el('div', 'etiquette', 'Hors établissement - non compté', c);
+        el('div', '', x.lieu, c);
+        el('div', 'effectifs', x.eleves + ' élèves - ' + x.adultes + ' adulte(s)', c);
+        if (x.manquants) el('div', 'manq', x.manquants + ' MANQUANT(S) : ' + (x.noms || 'noms non précisés'), c);
+        if (x.blesses) el('div', 'manq', x.blesses + ' BLESSÉ(S)' + (x.urgence ? ' - URGENCE MÉDICALE' : ''), c);
+        if (x.intrus) el('div', 'manq', '🚨 INTRUS ' + x.intrus, c);
+        if (x.porte) el('div', x.porte === 'Non verrouillable' ? 'manq' : 'petit', 'Porte : ' + x.porte, c);
+        if (x.commentaire) el('div', '', x.commentaire, c);
+        el('div', 'petit', (x.nom || x.statut) + ' à ' + x.heure, c);
+      });
+  });
+  el('p', 'petit', "Appelez le 17 ou le 112 : l'application ne prévient pas les secours.", z);
+}
+function basculerSombre() {
+  sombre = !sombre;
+  document.body.classList.toggle('discret', sombre);
+}
+// Page de synthèse à lire ou à montrer aux forces de l'ordre.
+function voirFiche() {
+  if (role !== 'admin' || !derniere || derniere.type !== 'intrusion') return;
+  clearInterval(minuteur);
+  var s = derniere, z = $('ficheContenu');
+  montrer('fiche');
+  z.textContent = '';
+  el('p', 'petit', 'Situation arrêtée à ' + new Date().toLocaleTimeString('fr-FR') + ' - alerte commencée le ' + s.debut + ' - ' + s.mode, z);
+  el('h3', '', 'Personnes comptées : ' + s.personnes, z);
+  el('div', '', s.eleves + ' élèves, ' + s.adultes + ' adultes' +
+    (s.nbHors ? ' (non comptés, hors établissement : ' + (s.horsEleves + s.horsAdultes) + ')' : ''), z);
+  [['Confinés', 'CONFINÉ'], ['Évacués', 'ÉVACUÉ'], ['Exposés', 'EXPOSÉ']].forEach(function (g) {
+    var l = s.lignes.filter(function (x) { return x.situation === g[1] && !x.hors; });
+    el('h3', '', g[0] + ' : ' + s.parSituation[g[1]].personnes + ' personnes, ' + l.length + ' groupe(s)', z);
+    if (!l.length) el('div', '', 'Aucun', z);
+    l.forEach(function (x) {
+      el('div', '', x.classe + ' - ' + x.lieu + ' - ' + (x.eleves + x.adultes) + ' personnes' +
+        (x.porte ? ' - porte : ' + x.porte : ''), z);
+    });
+  });
+  el('h3', '', 'Blessés : ' + s.blesses + (s.urgences ? ' - URGENCE MÉDICALE' : ''), z);
+  s.lignes.filter(function (x) { return x.blesses; }).forEach(function (x) {
+    el('div', '', x.classe + ' (' + x.lieu + ') : ' + x.blesses + (x.urgence ? ' - URGENCE MÉDICALE' : ''), z);
+  });
+  el('h3', '', 'Intrus signalé : ' + (s.intrus.length ? s.intrus.length + ' observation(s)' : 'aucune observation'), z);
+  s.intrus.forEach(function (x) {
+    el('div', '', x.heure + ' - ' + x.classe + ' (' + x.lieu + ') : ' + x.intrus + (x.commentaire ? ' - ' + x.commentaire : ''), z);
+  });
+  el('h3', '', 'Manquants : ' + s.manquants, z);
+  s.lignes.filter(function (x) { return x.manquants; }).forEach(function (x) {
+    el('div', '', x.classe + ' : ' + x.manquants + ' - ' + (x.noms || 'noms non précisés'), z);
+  });
+  el('h3', '', 'Sans nouvelles : ' + s.sansDeclaration.length, z);
+  el('div', '', s.sansDeclaration.length ? s.sansDeclaration.join(', ') : 'Toutes les classes ont déclaré', z);
+}
 function admin(action, type) {
   if (role !== 'admin') return;
   if (action === 'FIN') {
@@ -500,7 +970,8 @@ function admin(action, type) {
       $('choixFin').scrollIntoView();
       return;
     }
-    if (!confirm("Terminer l'alerte et envoyer le compte rendu ? Vérifiez les classes sans déclaration.")) return;
+    if (!confirm((dernierType === 'intrusion' ? "Lever l'alerte intrusion" : "Terminer l'alerte") +
+      " et envoyer le compte rendu ? Vérifiez les classes sans déclaration.")) return;
     $('choixFin').style.display = 'none';
     message('Envoi du compte rendu...');
     serveur('finAlerte', [code, mode], function () { message('Compte rendu envoyé.', '#c9efb0'); actualiser(); });
@@ -512,6 +983,7 @@ function admin(action, type) {
 /* ---------- Démarrage ---------- */
 (function () {
   chargerIds();
+  chargerEtatI();
   $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') connecter(); });
   $('codeAdmin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrerAdmin(); });
   OBLIGATOIRES.forEach(function (c) {
