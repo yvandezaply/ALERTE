@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A.L.E.R.T.E</title>
+<meta name="theme-color" content="#cc0000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ALERTE">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="config.js"></script>
+<style>
+  body{font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:16px;color:#1d2f5c}
+  h1{color:#c00;margin:4px 0 12px}
+  input,select,textarea,button{width:100%;box-sizing:border-box;font-size:18px;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #999}
+  button{background:#2b4787;color:#fff;border:0;font-weight:bold}
+  .jaune{background:#f0c830;color:#1d2f5c}
+  .rouge{background:#c00}
+  .gris{background:#777}
+  label.coche{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:17px}
+  label.coche input{width:26px;height:26px}
+  .carte{border:1px solid #ccc;border-radius:10px;padding:10px;margin:8px 0}
+  .alerte{background:#ffd6d6;border:2px solid #c00}
+  .ok{background:#dff3d0}
+  .secu{background:#fff3cd;border:3px solid #c90;font-size:19px;line-height:1.4}
+  #message{position:sticky;top:0;padding:12px;border-radius:10px;font-weight:bold;display:none;white-space:pre-line}
+  section{display:none}
+  /* Éléments réservés à l'administrateur : cachés pour les enseignants */
+  .admin{display:none}
+  body.admin-role .admin{display:block}
+</style>
+</head>
+<body>
+<div id="message"></div>
+
+<section id="connexion">
+  <p style="text-align:center"><img src="logo.png" alt="A.L.E.R.T.E" width="140" height="140"></p>
+  <h1 style="text-align:center">A.L.E.R.T.E</h1>
+  <input id="code" type="password" placeholder="Code d'accès" autocomplete="off">
+  <button onclick="connecter()">OK</button>
+</section>
+
+<section id="accueil">
+  <h1>ALERTE INCENDIE</h1>
+  <p>Seuls les adultes <b>en charge d'élèves</b> au moment de l'alerte font une déclaration.</p>
+  <button class="rouge" onclick="ouvrirDeclaration()">DÉCLARER MES EFFECTIFS</button>
+  <button id="btnMes" onclick="voirMesDeclarations()" style="display:none">MES DÉCLARATIONS</button>
+  <button onclick="moduleAdmin()">MODULE ADMINISTRATEUR</button>
+  <button class="gris" onclick="deconnexion()">DÉCONNEXION</button>
+</section>
+
+<section id="adminlogin">
+  <h1>Module administrateur</h1>
+  <input id="codeAdmin" type="password" placeholder="Code administrateur" autocomplete="off">
+  <button onclick="entrerAdmin()">OK</button>
+  <button onclick="montrer('accueil')">RETOUR</button>
+</section>
+
+<section id="declaration">
+  <h1 id="titreDecl">Ma déclaration</h1>
+  <p><b>Fumée ou flammes : appelez le 18 ou le 112.</b> L'application ne prévient pas les secours.</p>
+  <select id="statut"><option value="">Vous êtes...</option><option>Enseignant</option><option>OGEC</option><option>Intervenant</option></select>
+  <input id="nom" placeholder="Votre nom">
+  <select id="position"><option>DANS l'établissement</option><option>HORS de l'établissement</option></select>
+  <select id="classe"></select>
+  <select id="lieu"></select>
+  <input id="precision" placeholder="Précision sur le lieu (si Autre ou hors établissement)">
+  <input id="eleves" type="number" inputmode="numeric" min="0" placeholder="Nombre d'élèves présents">
+  <input id="adultes" type="number" inputmode="numeric" min="0" placeholder="Nombre d'adultes">
+  <input id="manquants" type="number" inputmode="numeric" min="0" placeholder="Nombre de manquants (0 si aucun)">
+  <textarea id="noms" placeholder="Noms des manquants"></textarea>
+  <textarea id="commentaire" placeholder="Commentaire"></textarea>
+  <label class="coche"><input type="checkbox" id="feu">Je vois de la fumée ou des flammes</label>
+  <label class="coche"><input type="checkbox" id="dg">J'ai en charge un demi-groupe</label>
+  <div id="conflit"></div>
+  <button id="envoyer" class="jaune" onclick="envoyer()">VALIDER</button>
+  <button onclick="retourDeclaration()">RETOUR</button>
+</section>
+
+<section id="mesdecl">
+  <h1 id="titreMes">Mes déclarations</h1>
+  <div id="securite" class="carte secu" style="display:none">
+    <b>Restez connecté(e) à l'application.</b><br>
+    <b>Restez sur place avec votre groupe, sauf en cas de danger immédiat.</b>
+  </div>
+  <div id="mes"></div>
+  <button class="jaune" onclick="nouvelleDeclaration()">NOUVELLE DÉCLARATION (autre classe)</button>
+  <button onclick="montrer('accueil')">RETOUR</button>
+</section>
+
+<section id="tableau">
+  <h1>Tableau de bord</h1>
+  <div id="contenu"></div>
+  <button onclick="voirTableau()">ACTUALISER</button>
+  <button class="admin" onclick="admin('EXERCICE')">Admin : c'est un exercice</button>
+  <button class="admin" onclick="admin('ALERTE RÉELLE')">Admin : alerte réelle</button>
+  <button class="admin jaune" onclick="admin('FIN')">Admin : FIN D'ALERTE et envoi</button>
+  <button onclick="montrer('accueil')">RETOUR</button>
+</section>
+
+<script>
+var code = '', role = '', requete = '', edition = '', mesIds = [], minuteur = null;
+function $(id) { return document.getElementById(id); }
+
+/* Mémoire du téléphone : jamais indispensable (elle peut être vide ou bloquée). */
+function memoire(v) {
+  try { if (v === undefined) return localStorage.getItem('alerteCode'); localStorage.setItem('alerteCode', v); } catch (e) {}
+}
+function chargerIds() {
+  try { var v = localStorage.getItem('alerteIds'); mesIds = v ? JSON.parse(v) : []; } catch (e) { mesIds = []; }
+  if (!Array.isArray(mesIds)) mesIds = [];
+}
+function sauverIds() {
+  try { localStorage.setItem('alerteIds', JSON.stringify(mesIds.slice(-50))); } catch (e) {}
+}
+
+function message(texte, couleur) {
+  var m = $('message');
+  m.textContent = texte || '';
+  m.style.display = texte ? 'block' : 'none';
+  m.style.background = couleur || '#ffe9a8';
+}
+function montrer(id) {
+  clearInterval(minuteur);
+  if (id === 'tableau' && role !== 'admin') id = 'accueil'; // le serveur refuse aussi
+  document.querySelectorAll('section').forEach(function (s) { s.style.display = s.id === id ? 'block' : 'none'; });
+  if (id === 'accueil') $('btnMes').style.display = mesIds.length ? 'block' : 'none';
+  message('');
+  window.scrollTo(0, 0);
+}
+function serveur(nom, args, succes, echec) {
+  function erreur(texte) {
+    message('ÉCHEC : ' + texte, '#ffb3b3');
+    if (echec) echec();
+  }
+  if (!window.ALERTE_API || window.ALERTE_API.indexOf('https://script.google.com/') !== 0) {
+    return erreur("adresse du serveur non configurée (fichier config.js).");
+  }
+  var arret = new AbortController();
+  var delai = setTimeout(function () { arret.abort(); }, 60000);
+  // text/plain évite la pré-requête CORS, que Google Apps Script ne gère pas.
+  fetch(window.ALERTE_API, {
+    method: 'POST', redirect: 'follow', credentials: 'omit', signal: arret.signal,
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: nom, args: args })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    clearTimeout(delai);
+    if (j.ok) succes(j.data); else erreur(j.error);
+  }, function () {
+    clearTimeout(delai);
+    erreur('pas de réseau, ou serveur injoignable.');
+  });
+}
+function remplir(id, invite, valeurs) {
+  var s = $(id);
+  s.textContent = '';
+  s.add(new Option(invite, ''));
+  valeurs.forEach(function (v) { s.add(new Option(v, v)); });
+}
+function bouton(parent, texte, action) {
+  var b = document.createElement('button');
+  b.textContent = texte;
+  b.onclick = action;
+  parent.appendChild(b);
+  return b;
+}
+function carte(texte, classe, zone) {
+  var d = document.createElement('div');
+  d.className = 'carte ' + (classe || '');
+  d.style.whiteSpace = 'pre-line';
+  d.textContent = texte;
+  (zone || $('contenu')).appendChild(d);
+  return d;
+}
+
+/* ---------- Connexion ---------- */
+function connecter() {
+  code = $('code').value;
+  message('Connexion...');
+  serveur('connexion', [code], function (r) {
+    role = r.role;
+    document.body.className = role === 'admin' ? 'admin-role' : '';
+    // Le code administrateur n'est jamais gardé sur le téléphone.
+    memoire(role === 'admin' ? '' : code);
+    remplir('classe', 'Votre classe...', r.classes);
+    remplir('lieu', 'Où êtes-vous ?', r.lieux);
+    montrer('accueil');
+  }, function () { $('connexion').style.display = 'block'; });
+}
+
+/* ---------- Déclaration ---------- */
+function majEdition() {
+  $('titreDecl').textContent = edition ? 'Corriger ma déclaration' : 'Ma déclaration';
+  $('envoyer').textContent = edition ? 'ENREGISTRER LA CORRECTION' : 'VALIDER';
+}
+// Vide le formulaire mais garde l'identité et le lieu : pratique pour une classe voisine.
+function preparerNouvelle() {
+  edition = '';
+  requete = '';
+  ['eleves', 'adultes', 'manquants', 'noms', 'commentaire', 'precision'].forEach(function (c) { $(c).value = ''; });
+  $('classe').value = '';
+  $('classe').disabled = false;
+  $('feu').checked = false;
+  $('dg').checked = false;
+  $('conflit').textContent = '';
+  majEdition();
+}
+function ouvrirDeclaration() {
+  if (edition) preparerNouvelle();
+  montrer('declaration');
+}
+function nouvelleDeclaration() {
+  preparerNouvelle();
+  montrer('declaration');
+}
+function retourDeclaration() {
+  if (edition) { preparerNouvelle(); voirMesDeclarations(); } else { montrer('accueil'); }
+}
+function corriger(x) {
+  preparerNouvelle();
+  edition = x.ID;
+  $('statut').value = x.statut;
+  $('nom').value = x.nom;
+  $('position').value = x.position;
+  $('classe').value = x.classe;
+  $('classe').disabled = true; // on corrige une déclaration, on ne la déplace pas dans une autre classe
+  var lieu = x.lieu;
+  $('precision').value = '';
+  Array.prototype.forEach.call($('lieu').options, function (o) {
+    if (o.value && (x.lieu === o.value || x.lieu.indexOf(o.value + ' - ') === 0)) {
+      lieu = o.value;
+      $('precision').value = x.lieu.slice(o.value.length + 3);
+    }
+  });
+  $('lieu').value = lieu;
+  ['eleves', 'adultes', 'manquants'].forEach(function (c) { $(c).value = x[c]; });
+  $('noms').value = x.noms;
+  $('commentaire').value = x.commentaire;
+  $('feu').checked = !!x.feu;
+  $('dg').checked = !!x.dg;
+  majEdition();
+  montrer('declaration');
+}
+function envoyer(choix) {
+  var champs = ['statut', 'classe', 'lieu', 'eleves', 'adultes', 'manquants'];
+  if (champs.some(function (c) { return $(c).value === ''; })) {
+    return message('Remplissez : statut, classe, lieu, élèves, adultes et manquants.');
+  }
+  if (!requete) requete = Date.now() + '-' + Math.random();
+  var choixEff = choix || edition;
+  var d = { requete: requete, choix: choixEff, feu: $('feu').checked, dg: $('dg').checked };
+  ['statut', 'nom', 'position', 'classe', 'lieu', 'eleves', 'adultes', 'manquants', 'noms', 'commentaire']
+    .forEach(function (c) { d[c] = $(c).value; });
+  if ($('precision').value) d.lieu += ' - ' + $('precision').value;
+  $('envoyer').disabled = true;
+  message('Envoi en cours...');
+  serveur('declarer', [code, d], function (r) {
+    $('envoyer').disabled = false;
+    $('conflit').textContent = '';
+    if (r.termine) {
+      preparerNouvelle();
+      montrer('accueil');
+      return message("L'alerte est terminée : votre correction n'a pas été enregistrée.", '#ffb3b3');
+    }
+    if (r.conflit) {
+      if (!r.conflit.length) return message("Cette déclaration n'existe plus. Faites une nouvelle déclaration.", '#ffb3b3');
+      return demander(r.conflit);
+    }
+    var ancien = choixEff && choixEff !== 'AJOUT' ? choixEff : '';
+    mesIds = mesIds.filter(function (i) { return i !== ancien; });
+    mesIds.push(r.id);
+    sauverIds();
+    preparerNouvelle();
+    voirMesDeclarations(true, !!ancien);
+  }, function () {
+    $('envoyer').disabled = false;
+    message('NON CONFIRMÉ. Appuyez de nouveau sur VALIDER. Sinon, signalez vos effectifs de vive voix.', '#ffb3b3');
+  });
+}
+function demander(liste) {
+  message('Cette classe a déjà une déclaration. Choisissez en bas de la page.');
+  var zone = $('conflit');
+  liste.forEach(function (x) {
+    bouton(zone, 'CORRIGER celle de ' + (x.nom || x.statut) + ' à ' + x.heure + ' (' + x.eleves + ' élèves, ' +
+      x.manquants + ' manquant(s))', function () { envoyer(x.ID); });
+  });
+  bouton(zone, 'AJOUTER un autre groupe de cette classe', function () { envoyer('AJOUT'); });
+  zone.scrollIntoView();
+}
+
+/* ---------- Mes déclarations (écran affiché après un envoi) ---------- */
+function voirMesDeclarations(apres, correction) {
+  montrer('mesdecl');
+  $('securite').style.display = apres ? 'block' : 'none';
+  $('titreMes').textContent = apres ? (correction ? '✔ Correction enregistrée' : '✔ Déclaration enregistrée') : 'Mes déclarations';
+  var zone = $('mes');
+  zone.textContent = 'Chargement...';
+  serveur('mesDeclarations', [code, mesIds], function (r) {
+    zone.textContent = '';
+    if (!r.ouvert) return carte("L'alerte est terminée.", '', zone);
+    if (!r.lignes.length) return carte('Aucune déclaration à afficher.', '', zone);
+    r.lignes.forEach(function (x) {
+      var c = carte(x.classe + (x.dg ? ' (demi-groupe)' : '') + ' - ' + x.lieu + '\n' + x.eleves + ' élèves, ' +
+        x.adultes + ' adulte(s), ' + x.manquants + ' manquant(s)\nEnvoyée à ' + x.heure, 'ok', zone);
+      bouton(c, 'CORRIGER', function () { corriger(x); });
+    });
+  });
+}
+
+/* ---------- Déconnexion et accès administrateur ---------- */
+function deconnexion() {
+  clearInterval(minuteur);
+  code = ''; role = '';
+  document.body.className = '';
+  memoire('');                       // le téléphone n'ouvrira plus l'application tout seul
+  preparerNouvelle();
+  ['statut', 'nom', 'lieu'].forEach(function (c) { $(c).value = ''; });
+  $('code').value = ''; $('codeAdmin').value = '';
+  $('contenu').textContent = ''; $('mes').textContent = '';   // rien d'affiché ne reste en mémoire
+  montrer('connexion');
+}
+function moduleAdmin() {
+  if (role === 'admin') return voirTableau();
+  $('codeAdmin').value = '';
+  montrer('adminlogin');
+}
+function entrerAdmin() {
+  var c = $('codeAdmin').value;
+  message('Vérification...');
+  serveur('connexion', [c], function (r) {
+    if (r.role !== 'admin') return message("Ce n'est pas le code administrateur.", '#ffb3b3');
+    code = c; role = 'admin';        // gardé seulement en mémoire vive, jamais sur le téléphone
+    document.body.className = 'admin-role';
+    $('codeAdmin').value = '';
+    voirTableau();
+  });
+}
+
+/* ---------- Administrateur ---------- */
+function voirTableau() {
+  if (role !== 'admin') return;
+  montrer('tableau');
+  actualiser();
+  minuteur = setInterval(actualiser, 10000);
+}
+function actualiser() {
+  serveur('tableauDeBord', [code], function (s) {
+    $('contenu').textContent = '';
+    if (!s.ouvert) return carte('Aucune alerte en cours.');
+    carte(s.mode + '\nDébut : ' + s.debut + '\nActualisé à ' + new Date().toLocaleTimeString('fr-FR'));
+    s.lignes.filter(function (x) { return x.feu; }).forEach(function (x) {
+      carte('🔥 FEU / FUMÉE : ' + x.lieu + ' - ' + x.classe + ' à ' + x.heure, 'alerte');
+    });
+    carte('MANQUANTS : ' + s.manquants + '\nÉlèves : ' + s.eleves + ' - Adultes : ' + s.adultes, s.manquants ? 'alerte' : '');
+    if (s.sansDeclaration.length) {
+      carte('SANS DÉCLARATION (' + s.sansDeclaration.length + ') :\n' + s.sansDeclaration.join(', '), 'alerte');
+    }
+    s.lignes.forEach(function (x) {
+      carte(x.classe + (x.dg ? ' (demi-groupe)' : '') + ' - ' + x.lieu + '\n' + x.eleves + ' élèves, ' + x.adultes +
+        ' adulte(s), ' + x.manquants + ' manquant(s)\n' + [x.noms, x.commentaire].filter(String).join(' - ') +
+        '\n' + (x.nom || x.statut) + ' à ' + x.heure, x.manquants ? 'alerte' : 'ok');
+    });
+  });
+}
+function admin(action) {
+  if (role !== 'admin') return;
+  if (action === 'FIN') {
+    if (!confirm("Terminer l'alerte et envoyer le compte rendu ? Vérifiez les classes sans déclaration.")) return;
+    message('Envoi du compte rendu...');
+    serveur('finAlerte', [code], function () { message('Compte rendu envoyé.', '#c9efb0'); actualiser(); });
+  } else {
+    serveur('definirMode', [code, action], actualiser);
+  }
+}
+
+/* ---------- Démarrage ---------- */
+(function () {
+  chargerIds();
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') connecter(); });
+  $('codeAdmin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrerAdmin(); });
+  montrer('connexion');
+  var c = memoire();
+  if (c) { $('code').value = c; connecter(); }
+})();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
