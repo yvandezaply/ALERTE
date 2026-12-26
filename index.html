@@ -19,17 +19,18 @@
   h1{color:#c00;margin:4px 0 12px}
   input,select,textarea,button{width:100%;box-sizing:border-box;font-size:18px;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #999}
   button{background:#2b4787;color:#fff;border:0;font-weight:bold}
-  .jaune{background:#f0c830;color:#1d2f5c}
+  .secondaire{background:#e8ebf5;color:#1d2f5c;border:2px solid #8a96bd}
+  button.choisi{background:#1d2f5c;color:#fff;border-color:#1d2f5c}
   .rouge{background:#c00}
   .gris{background:#777}
   label.coche{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:17px}
   label.coche input{width:26px;height:26px}
   .carte{border:1px solid #ccc;border-radius:10px;padding:10px;margin:8px 0}
   .alerte{background:#ffd6d6;border:3px solid #c00}
-  .feu{background:#ffe9d6;border:3px solid #e67e00}
+  .feu{background:#fff;border:3px solid #c00}
   .hors{background:#eee;border:2px dashed #777;color:#444}
-  .ok{background:#dff3d0}
-  .secu{background:#fff3cd;border:3px solid #c90;font-size:19px;line-height:1.4}
+  .ok{background:#eef1fa}
+  .secu{background:#eef1fa;border:3px solid #1d2f5c;font-size:19px;line-height:1.4}
   /* Champ obligatoire non rempli */
   .manque{border:3px solid #c00 !important;background:#ffe5e5 !important}
   #message{position:sticky;top:0;z-index:5;padding:12px;border-radius:10px;font-weight:bold;display:none;white-space:pre-line}
@@ -42,17 +43,15 @@
   .cadre h2{margin:0 0 6px;font-size:24px}
   .cadre.rouge{border-color:#c00;background:#ffe0e0}
   .cadre.rouge h2{color:#c00}
-  .cadre.orange{border-color:#e67e00;background:#fff0d9}
-  .cadre.orange h2{color:#b85f00}
-  .cadre.vert{border-color:#2e8b2e;background:#e3f5da}
-  .cadre.vert h2{color:#2e8b2e}
   .cadre.neutre{border-color:#1d2f5c;background:#eef1fa}
+  .cadre.neutre h2{color:#1d2f5c}
+  .cadre.neutre h2.rt{color:#c00}
   .total{background:#1d2f5c;color:#fff;text-align:center;border-radius:14px;padding:16px;margin:10px 0}
   .total .titre{font-size:18px;font-weight:bold;letter-spacing:1px}
   .total .nombre{font-size:84px;font-weight:bold;line-height:1.05}
   .total .detail{font-size:18px}
   .total .petit{font-size:14px;color:#dbe4ff !important;opacity:1;margin-top:6px}
-  .puces span{display:inline-block;background:#fff;border:2px solid #b85f00;border-radius:20px;padding:4px 12px;margin:3px;font-weight:bold}
+  .puces span{display:inline-block;background:#fff;border:2px solid #c00;border-radius:20px;padding:4px 12px;margin:3px;font-weight:bold}
   .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
   .grille .carte{margin:0}
   .nomClasse{font-size:20px;font-weight:bold}
@@ -61,8 +60,7 @@
   .etiquette{font-size:12px;font-weight:bold;text-transform:uppercase}
   .petit{font-size:13px;color:#555}
   /* Intrusion */
-  button.sombre{background:#3b2f63}
-  .silence{background:#fff3cd;border:3px solid #c90;border-radius:10px;padding:10px;font-size:18px;line-height:1.35}
+  .silence{background:#eef1fa;border:3px solid #1d2f5c;border-radius:10px;padding:10px;font-size:18px;line-height:1.35}
   .situations{display:grid;grid-template-columns:1fr;gap:6px;border-radius:12px;padding:4px;margin:6px 0}
   .situations button{background:#e8ebf5;color:#1d2f5c;border:3px solid #8a96bd;font-size:20px;padding:16px}
   .situations button.choisi{background:#1d2f5c;color:#fff;border-color:#1d2f5c}
@@ -82,26 +80,35 @@
   .colonnes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;align-items:start}
   .colonne h3{margin:4px 0;font-size:19px;text-align:center;background:#1d2f5c;color:#fff;border-radius:8px;padding:6px}
   .colonne .carte{margin:6px 0}
-  .fiche{font-size:20px;line-height:1.45}
-  .fiche h3{margin:14px 0 2px;color:#c00}
+  /* Tableau de bord : consultation (lecture) et actions (administrateur) bien séparées */
+  .zone{border:3px solid #1d2f5c;border-radius:14px;padding:10px;margin:14px 0;background:#fff}
+  .zone.actions{background:#f1f1f1;border-color:#555}
+  .zone > .titreZone{font-weight:bold;letter-spacing:1px;font-size:15px;color:#fff;background:#1d2f5c;margin:-10px -10px 10px;padding:10px 12px;border-radius:10px 10px 0 0}
+  .zone.actions > .titreZone{background:#555}
+  .outils{display:flex;gap:8px}
+  .outils button{font-size:15px;padding:8px}
+  .groupe{font-weight:bold;margin:12px 0 2px}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   /* Mode discret (intrusion) : écran sombre, peu lumineux, sans animation */
   body.discret{background:#0b0b0b;color:#c8c8c8}
   body.discret h1{color:#b06060}
   body.discret button{background:#26304f;color:#d6d6d6}
-  body.discret .jaune{background:#6b5a14;color:#eee}
+  body.discret .secondaire{background:#1d2233;color:#cfcfcf;border-color:#44507a}
+  body.discret button.choisi{background:#44507a;color:#fff}
+  body.discret .zone{background:#0b0b0b;border-color:#44507a}
+  body.discret .zone.actions{background:#161616;border-color:#555}
   body.discret .rouge{background:#6e1c1c}
   body.discret .gris{background:#3a3a3a}
   body.discret input,body.discret select,body.discret textarea{background:#1a1a1a;color:#ddd;border-color:#555}
   body.discret .situations button{background:#1d2233;color:#cfcfcf;border-color:#44507a}
-  body.discret .situations button.choisi{background:#44507a;color:#fff}
   body.discret details,body.discret .item{border-color:#444}
-  body.discret .silence,body.discret .secu{background:#2a2410;border-color:#8a6d1c;color:#e0d6b0}
+  body.discret .silence,body.discret .secu{background:#141a2b;border-color:#44507a;color:#d6d6d6}
   body.discret .carte{background:#161616;border-color:#444}
-  body.discret .carte.ok{background:#14261a}
+  body.discret .carte.ok{background:#141a2b}
   body.discret .cadre{background:#161616}
   body.discret .cadre.rouge h2{color:#e07070}
-  body.discret .cadre.orange h2{color:#e0a060}
-  body.discret .cadre.vert h2{color:#70c070}
+  body.discret .cadre.neutre h2{color:#cfd6f0}
+  body.discret .cadre.neutre h2.rt{color:#e07070}
   body.discret .cadre.neutre{border-color:#5a6aa0}
   body.discret .total{background:#10162b}
   body.discret .petit{color:#999}
@@ -109,7 +116,7 @@
   body.discret #message{color:#111}
   body.discret .puces span{background:#222;color:#ddd}
   body.discret .alerte{background:#3a1515}
-  body.discret .feu{background:#3a2a10}
+  body.discret .feu{background:#161616;border-color:#b33}
   body.discret .hors{background:#222;color:#aaa}
   body.discret .manq{color:#ff8f8f}
   body.discret .cadre.rouge{border-color:#b33}
@@ -130,8 +137,8 @@
   <div id="bandeau" class="cadre rouge" style="display:none"></div>
   <p>Seuls les adultes <b>en charge d'élèves</b> au moment de l'alerte font une déclaration.</p>
   <button class="rouge" onclick="ouvrirDeclaration()">🔥 ALERTE INCENDIE : DÉCLARER MES EFFECTIFS</button>
-  <button class="sombre" onclick="ouvrirIntrusion()">🔒 ALERTE INTRUSION : DÉCLARER MA SITUATION</button>
-  <button id="btnCheck" class="jaune" onclick="voirChecklist()" style="display:none">MA CHECK-LIST INTRUSION</button>
+  <button class="rouge" onclick="ouvrirIntrusion()">🔒 ALERTE INTRUSION : DÉCLARER MA SITUATION</button>
+  <button id="btnCheck" onclick="voirChecklist()" style="display:none">MA CHECK-LIST INTRUSION</button>
   <button id="btnMes" onclick="voirMesDeclarations()" style="display:none">MES DÉCLARATIONS</button>
   <button onclick="moduleAdmin()">MODULE ADMINISTRATEUR</button>
   <button class="gris" onclick="deconnexion()">DÉCONNEXION</button>
@@ -161,7 +168,7 @@
   <label class="coche"><input type="checkbox" id="feu">Je vois de la fumée ou des flammes</label>
   <label class="coche"><input type="checkbox" id="dg">J'ai en charge un demi-groupe</label>
   <div id="conflit"></div>
-  <button id="envoyer" class="jaune" onclick="envoyer()">VALIDER</button>
+  <button id="envoyer" class="rouge" onclick="envoyer()">VALIDER</button>
   <button onclick="retourDeclaration()">RETOUR</button>
 </section>
 
@@ -200,7 +207,7 @@
     <label class="coche"><input type="checkbox" id="i_hors">Mon groupe est hors de l'établissement (sortie)</label>
   </details>
   <div id="i_conflit"></div>
-  <button id="i_envoyer" class="jaune" onclick="envoyerIntrusion()">ENVOYER</button>
+  <button id="i_envoyer" class="rouge" onclick="envoyerIntrusion()">ENVOYER</button>
   <button onclick="retourIntrusion()">RETOUR</button>
 </section>
 
@@ -212,7 +219,7 @@
   <p class="petit">Cette liste est privée : elle reste sur votre téléphone et n'est vue de personne.</p>
   <div id="liste"></div>
   <div id="progres" class="progres"></div>
-  <button class="jaune" onclick="majIntrusion()">METTRE À JOUR MA DÉCLARATION</button>
+  <button onclick="majIntrusion()">METTRE À JOUR MA DÉCLARATION</button>
   <button onclick="autreIntrusion()">DÉCLARER UNE AUTRE CLASSE</button>
   <button class="gris" onclick="montrer('accueil')">ACCUEIL</button>
 </section>
@@ -224,41 +231,49 @@
     <b>Restez sur place avec votre groupe, sauf en cas de danger immédiat.</b>
   </div>
   <div id="mes"></div>
-  <button class="jaune" onclick="nouvelleDeclaration()">NOUVELLE DÉCLARATION (autre classe)</button>
+  <button onclick="nouvelleDeclaration()">NOUVELLE DÉCLARATION (autre classe)</button>
   <button onclick="montrer('accueil')">RETOUR</button>
 </section>
 
 <section id="fin">
-  <h1 id="titreFin" style="color:#2e8b2e">✔ FIN D'ALERTE</h1>
+  <h1 id="titreFin" style="color:#1d2f5c">✔ FIN D'ALERTE</h1>
   <div class="carte ok" style="font-size:21px;line-height:1.4">
     <b>L'alerte est terminée.</b><br>
     Suivez les consignes de la direction.
   </div>
-  <button class="jaune" onclick="montrer('accueil')">OK</button>
+  <button onclick="montrer('accueil')">OK</button>
 </section>
 
 <section id="tableau">
   <h1>Tableau de bord</h1>
-  <div id="contenu"></div>
-  <button onclick="voirTableau()">ACTUALISER</button>
-  <button class="admin" onclick="admin('EXERCICE')">Admin : c'est un exercice</button>
-  <button class="admin" onclick="admin('ALERTE RÉELLE')">Admin : alerte réelle</button>
-  <div id="choixFin" class="cadre orange" style="display:none">
-    <h2>Avant d'envoyer le compte rendu</h2>
-    <p>De quel type d'alerte s'agit-il ? Cette mention figurera sur le rapport et dans l'e-mail.</p>
-    <button onclick="admin('FIN', 'EXERCICE')">C'était un EXERCICE</button>
-    <button class="rouge" onclick="admin('FIN', 'ALERTE RÉELLE')">C'était une ALERTE RÉELLE</button>
-  </div>
-  <button class="admin jaune" id="btnFin" onclick="admin('FIN')">Admin : FIN D'ALERTE et envoi</button>
-  <button class="admin sombre" id="btnFiche" onclick="voirFiche()" style="display:none">FICHE POUR LES SECOURS</button>
-  <button class="admin gris" onclick="basculerSombre()">Affichage sombre / clair</button>
-  <button onclick="montrer('accueil')">RETOUR</button>
-</section>
 
-<section id="fiche">
-  <h1>Fiche pour les secours</h1>
-  <div id="ficheContenu" class="fiche"></div>
-  <button onclick="voirTableau()">RETOUR AU TABLEAU DE BORD</button>
+  <div class="zone consultation">
+    <div class="titreZone">📊 CONSULTATION : SITUATION EN DIRECT</div>
+    <div class="outils">
+      <button onclick="voirTableau()">ACTUALISER</button>
+      <button class="gris" onclick="basculerSombre()">Affichage sombre / clair</button>
+    </div>
+    <div id="contenu"></div>
+  </div>
+
+  <div class="zone actions admin">
+    <div class="titreZone">⚙️ ACTIONS DE L'ADMINISTRATEUR</div>
+    <div class="groupe">1. Type d'alerte</div>
+    <div class="duo">
+      <button class="secondaire" id="btnExo" onclick="admin('EXERCICE')">Exercice</button>
+      <button class="secondaire" id="btnReel" onclick="admin('ALERTE RÉELLE')">Alerte réelle</button>
+    </div>
+    <div class="groupe">2. Terminer l'alerte</div>
+    <div id="choixFin" class="cadre neutre" style="display:none">
+      <h2>Avant d'envoyer le compte rendu</h2>
+      <p>De quel type d'alerte s'agit-il ? Cette mention figurera sur le rapport et dans l'e-mail.</p>
+      <button onclick="admin('FIN', 'EXERCICE')">C'était un EXERCICE</button>
+      <button class="rouge" onclick="admin('FIN', 'ALERTE RÉELLE')">C'était une ALERTE RÉELLE</button>
+    </div>
+    <button class="rouge" id="btnFin" onclick="admin('FIN')">TERMINER L'ALERTE et envoyer le compte rendu</button>
+  </div>
+
+  <button class="gris" onclick="montrer('accueil')">RETOUR À L'ACCUEIL</button>
 </section>
 
 <script>
@@ -322,14 +337,14 @@ function message(texte, couleur) {
   var m = $('message');
   m.textContent = texte || '';
   m.style.display = texte ? 'block' : 'none';
-  m.style.background = couleur || '#ffe9a8';
+  m.style.background = couleur || '#dfe5f5';
 }
 function montrer(id) {
   clearInterval(minuteur);
-  if ((id === 'tableau' || id === 'fiche') && role !== 'admin') id = 'accueil'; // le serveur refuse aussi
-  document.body.classList.toggle('large', id === 'tableau' || id === 'fiche');
+  if (id === 'tableau' && role !== 'admin') id = 'accueil'; // le serveur refuse aussi
+  document.body.classList.toggle('large', id === 'tableau');
   var discretIntrusion = module_ === 'intrusion' && ['intrusion', 'checklist', 'mesdecl'].indexOf(id) >= 0;
-  document.body.classList.toggle('discret', discretIntrusion || (sombre && (id === 'tableau' || id === 'fiche')));
+  document.body.classList.toggle('discret', discretIntrusion || (sombre && id === 'tableau'));
   document.querySelectorAll('section').forEach(function (s) { s.style.display = s.id === id ? 'block' : 'none'; });
   if (id === 'accueil') {
     $('btnMes').style.display = mesIds.length ? 'block' : 'none';
@@ -340,7 +355,7 @@ function montrer(id) {
 }
 function serveur(nom, args, succes, echec, silencieux) {
   function erreur(texte) {
-    if (!silencieux) message('ÉCHEC : ' + texte, '#ffb3b3');
+    if (!silencieux) message('ÉCHEC : ' + texte, '#ffd6d6');
     if (echec) echec();
   }
   if (!window.ALERTE_API || window.ALERTE_API.indexOf('https://script.google.com/') !== 0) {
@@ -525,7 +540,7 @@ function envoyer(choix) {
     });
   }, function () {
     $('envoyer').disabled = false;
-    message('NON CONFIRMÉ. Appuyez de nouveau sur VALIDER. Sinon, signalez vos effectifs de vive voix.', '#ffb3b3');
+    message('NON CONFIRMÉ. Appuyez de nouveau sur VALIDER. Sinon, signalez vos effectifs de vive voix.', '#ffd6d6');
   });
 }
 // Traitement commun de la réponse du serveur à une déclaration (incendie ou intrusion).
@@ -535,16 +550,16 @@ function traiterReponse(r, o) {
   if (r.termine) {
     o.preparer();
     montrer('accueil');
-    return message("L'alerte est terminée : votre correction n'a pas été enregistrée.", '#ffb3b3');
+    return message("L'alerte est terminée : votre correction n'a pas été enregistrée.", '#ffd6d6');
   }
   if (r.bloque) {
     o.preparer();
     montrer('accueil');
     majBandeau();
-    return message('Une alerte INTRUSION est en cours. Utilisez le bouton INTRUSION.', '#ffb3b3');
+    return message('Une alerte INTRUSION est en cours. Utilisez le bouton INTRUSION.', '#ffd6d6');
   }
   if (r.conflit) {
-    if (!r.conflit.length) return message("Cette déclaration n'existe plus. Faites une nouvelle déclaration.", '#ffb3b3');
+    if (!r.conflit.length) return message("Cette déclaration n'existe plus. Faites une nouvelle déclaration.", '#ffd6d6');
     return demander(r.conflit, $(o.conflit), o.relancer);
   }
   var ancien = o.choixEff && o.choixEff !== 'AJOUT' ? o.choixEff : '';
@@ -671,7 +686,7 @@ function envoyerIntrusion(choix) {
     });
   }, function () {
     $('i_envoyer').disabled = false;
-    message('NON CONFIRMÉ. Appuyez de nouveau sur ENVOYER. Sinon, signalez-vous de vive voix dès que possible.', '#ffb3b3');
+    message('NON CONFIRMÉ. Appuyez de nouveau sur ENVOYER. Sinon, signalez-vous de vive voix dès que possible.', '#ffd6d6');
   });
 }
 function voirChecklist(apres, correction) {
@@ -745,7 +760,7 @@ function deconnexion() {
   module_ = 'incendie'; sombre = false;
   ['statut', 'nom', 'lieu'].forEach(function (c) { $(c).value = ''; });
   $('code').value = ''; $('codeAdmin').value = '';
-  $('contenu').textContent = ''; $('mes').textContent = ''; $('ficheContenu').textContent = ''; $('liste').textContent = '';
+  $('contenu').textContent = ''; $('mes').textContent = ''; $('liste').textContent = '';
   derniere = null;                                            // rien d'affiché ne reste en mémoire
   montrer('connexion');
 }
@@ -758,7 +773,7 @@ function entrerAdmin() {
   var c = $('codeAdmin').value;
   message('Vérification...');
   serveur('connexion', [c], function (r) {
-    if (r.role !== 'admin') return message("Ce n'est pas le code administrateur.", '#ffb3b3');
+    if (r.role !== 'admin') return message("Ce n'est pas le code administrateur.", '#ffd6d6');
     code = c; role = 'admin';        // gardé seulement en mémoire vive, jamais sur le téléphone
     document.body.classList.add('admin-role');
     $('codeAdmin').value = '';
@@ -777,19 +792,20 @@ function actualiser() {
   serveur('tableauDeBord', [code], function (s) {
     var z = $('contenu');
     z.textContent = '';
-    if (!s.ouvert) { dernierMode = ''; dernierType = ''; derniere = null; $('btnFiche').style.display = 'none'; return carte('Aucune alerte en cours.'); }
+    if (!s.ouvert) { dernierMode = ''; dernierType = ''; derniere = null; return carte('Aucune alerte en cours.'); }
     dernierMode = s.mode;
     dernierType = s.type;
     derniere = s;
     var intr = s.type === 'intrusion';
-    $('btnFin').textContent = intr ? "Admin : LEVÉE D'ALERTE et envoi" : "Admin : FIN D'ALERTE et envoi";
-    $('btnFiche').style.display = intr ? 'block' : 'none';
+    $('btnFin').textContent = intr ? "LEVER L'ALERTE et envoyer le compte rendu" : "TERMINER L'ALERTE et envoyer le compte rendu";
+    $('btnExo').classList.toggle('choisi', s.mode === 'EXERCICE');
+    $('btnReel').classList.toggle('choisi', s.mode === 'ALERTE RÉELLE');
     var precise = s.mode === 'EXERCICE' || s.mode === 'ALERTE RÉELLE';
 
     // En-tête : type d'alerte
-    var tete = el('div', 'cadre ' + (precise ? 'neutre' : 'orange'), null, z);
-    el('h2', '', (intr ? 'INTRUSION - ' : '') + (precise ? s.mode : "TYPE D'ALERTE À PRÉCISER"), tete);
-    if (!precise) el('div', '', "Exercice ou alerte réelle ? Choisissez avec les boutons en bas de page (obligatoire avant l'envoi du compte rendu).", tete);
+    var tete = el('div', 'cadre neutre', null, z);
+    el('h2', precise ? '' : 'rt', (intr ? 'INTRUSION - ' : '') + (precise ? s.mode : "TYPE D'ALERTE À PRÉCISER"), tete);
+    if (!precise) el('div', '', "Exercice ou alerte réelle ? Choisissez dans la zone « Actions » en bas de page (obligatoire avant l'envoi du compte rendu).", tete);
     el('div', 'petit', 'Début : ' + s.debut + ' - actualisé à ' + new Date().toLocaleTimeString('fr-FR'), tete);
 
     // Nombre total de personnes dans l'établissement
@@ -809,7 +825,7 @@ function actualiser() {
 
     // Manquants
     var avec = s.lignes.filter(function (x) { return x.manquants > 0; });
-    var m = el('div', 'cadre ' + (s.manquants ? 'rouge' : 'vert'), null, z);
+    var m = el('div', 'cadre ' + (s.manquants ? 'rouge' : 'neutre'), null, z);
     el('h2', '', 'MANQUANTS : ' + s.manquants, m);
     if (!avec.length) el('div', '', 'Aucun manquant déclaré', m);
     avec.forEach(function (x) {
@@ -817,7 +833,7 @@ function actualiser() {
     });
 
     // Classes sans déclaration
-    var sd = el('div', 'cadre ' + (s.sansDeclaration.length ? 'orange' : 'vert'), null, z);
+    var sd = el('div', 'cadre ' + (s.sansDeclaration.length ? 'rouge' : 'neutre'), null, z);
     el('h2', '', 'CLASSES SANS DÉCLARATION : ' + s.sansDeclaration.length, sd);
     if (!s.sansDeclaration.length) el('div', '', 'Toutes les classes ont déclaré', sd);
     else {
@@ -861,7 +877,7 @@ function dessinerIntrusion(s, z, total) {
     cadreI(z, 'rouge', '🚨 INTRUS SIGNALÉ', s.intrus.map(function (x) {
       return x.heure + ' - ' + x.classe + ' (' + x.lieu + ') : intrus ' + x.intrus + (x.commentaire ? ' - ' + x.commentaire : '');
     }));
-  } else cadreI(z, 'vert', 'Aucun intrus signalé');
+  } else cadreI(z, 'neutre', 'Aucun intrus signalé');
 
   // Blessés
   if (s.blesses) {
@@ -869,7 +885,7 @@ function dessinerIntrusion(s, z, total) {
       s.lignes.filter(function (x) { return x.blesses; }).map(function (x) {
         return x.classe + ' : ' + x.blesses + (x.urgence ? ' - URGENCE MÉDICALE' : '') + ' (' + x.heure + ')';
       }));
-  } else cadreI(z, 'vert', 'Aucun blessé déclaré');
+  } else cadreI(z, 'neutre', 'Aucun blessé déclaré');
 
   // Manquants
   var avec = s.lignes.filter(function (x) { return x.manquants > 0; });
@@ -877,7 +893,7 @@ function dessinerIntrusion(s, z, total) {
     cadreI(z, 'rouge', 'MANQUANTS : ' + s.manquants, avec.map(function (x) {
       return x.classe + (x.hors ? ' (hors établissement)' : '') + ' : ' + x.manquants + ' - ' + (x.noms || 'noms non précisés');
     }));
-  } else cadreI(z, 'vert', 'MANQUANTS : 0');
+  } else cadreI(z, 'neutre', 'MANQUANTS : 0');
 
   // Groupes exposés et portes non verrouillables
   var exposes = s.lignes.filter(function (x) { return x.situation === 'EXPOSÉ'; });
@@ -885,12 +901,12 @@ function dessinerIntrusion(s, z, total) {
     cadreI(z, 'rouge', 'GROUPES EXPOSÉS : ' + exposes.length, exposes.map(function (x) { return x.classe + ' (' + x.lieu + ') à ' + x.heure; }));
   }
   if (s.portesOuvertes.length) {
-    cadreI(z, 'orange', 'PORTES NON VERROUILLABLES : ' + s.portesOuvertes.length,
+    cadreI(z, 'rouge', 'PORTES NON VERROUILLABLES : ' + s.portesOuvertes.length,
       s.portesOuvertes.map(function (x) { return x.classe + ' (' + x.lieu + ')'; }));
   }
 
   // Classes sans déclaration
-  var sd = el('div', 'cadre ' + (s.sansDeclaration.length ? 'orange' : 'vert'), null, z);
+  var sd = el('div', 'cadre ' + (s.sansDeclaration.length ? 'rouge' : 'neutre'), null, z);
   el('h2', '', 'CLASSES SANS DÉCLARATION : ' + s.sansDeclaration.length, sd);
   if (!s.sansDeclaration.length) el('div', '', 'Toutes les classes ont déclaré', sd);
   else {
@@ -926,41 +942,6 @@ function basculerSombre() {
   sombre = !sombre;
   document.body.classList.toggle('discret', sombre);
 }
-// Page de synthèse à lire ou à montrer aux forces de l'ordre.
-function voirFiche() {
-  if (role !== 'admin' || !derniere || derniere.type !== 'intrusion') return;
-  clearInterval(minuteur);
-  var s = derniere, z = $('ficheContenu');
-  montrer('fiche');
-  z.textContent = '';
-  el('p', 'petit', 'Situation arrêtée à ' + new Date().toLocaleTimeString('fr-FR') + ' - alerte commencée le ' + s.debut + ' - ' + s.mode, z);
-  el('h3', '', 'Personnes comptées : ' + s.personnes, z);
-  el('div', '', s.eleves + ' élèves, ' + s.adultes + ' adultes' +
-    (s.nbHors ? ' (non comptés, hors établissement : ' + (s.horsEleves + s.horsAdultes) + ')' : ''), z);
-  [['Confinés', 'CONFINÉ'], ['Évacués', 'ÉVACUÉ'], ['Exposés', 'EXPOSÉ']].forEach(function (g) {
-    var l = s.lignes.filter(function (x) { return x.situation === g[1] && !x.hors; });
-    el('h3', '', g[0] + ' : ' + s.parSituation[g[1]].personnes + ' personnes, ' + l.length + ' groupe(s)', z);
-    if (!l.length) el('div', '', 'Aucun', z);
-    l.forEach(function (x) {
-      el('div', '', x.classe + ' - ' + x.lieu + ' - ' + (x.eleves + x.adultes) + ' personnes' +
-        (x.porte ? ' - porte : ' + x.porte : ''), z);
-    });
-  });
-  el('h3', '', 'Blessés : ' + s.blesses + (s.urgences ? ' - URGENCE MÉDICALE' : ''), z);
-  s.lignes.filter(function (x) { return x.blesses; }).forEach(function (x) {
-    el('div', '', x.classe + ' (' + x.lieu + ') : ' + x.blesses + (x.urgence ? ' - URGENCE MÉDICALE' : ''), z);
-  });
-  el('h3', '', 'Intrus signalé : ' + (s.intrus.length ? s.intrus.length + ' observation(s)' : 'aucune observation'), z);
-  s.intrus.forEach(function (x) {
-    el('div', '', x.heure + ' - ' + x.classe + ' (' + x.lieu + ') : ' + x.intrus + (x.commentaire ? ' - ' + x.commentaire : ''), z);
-  });
-  el('h3', '', 'Manquants : ' + s.manquants, z);
-  s.lignes.filter(function (x) { return x.manquants; }).forEach(function (x) {
-    el('div', '', x.classe + ' : ' + x.manquants + ' - ' + (x.noms || 'noms non précisés'), z);
-  });
-  el('h3', '', 'Sans nouvelles : ' + s.sansDeclaration.length, z);
-  el('div', '', s.sansDeclaration.length ? s.sansDeclaration.join(', ') : 'Toutes les classes ont déclaré', z);
-}
 function admin(action, type) {
   if (role !== 'admin') return;
   if (action === 'FIN') {
@@ -974,7 +955,7 @@ function admin(action, type) {
       " et envoyer le compte rendu ? Vérifiez les classes sans déclaration.")) return;
     $('choixFin').style.display = 'none';
     message('Envoi du compte rendu...');
-    serveur('finAlerte', [code, mode], function () { message('Compte rendu envoyé.', '#c9efb0'); actualiser(); });
+    serveur('finAlerte', [code, mode], function () { message('Compte rendu envoyé.', '#dfe5f5'); actualiser(); });
   } else {
     serveur('definirMode', [code, action], actualiser);
   }
