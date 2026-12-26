@@ -15,6 +15,7 @@
 <script src="config.js"></script>
 <style>
   body{font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:16px;color:#1d2f5c}
+  body.large{max-width:1000px}
   h1{color:#c00;margin:4px 0 12px}
   input,select,textarea,button{width:100%;box-sizing:border-box;font-size:18px;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #999}
   button{background:#2b4787;color:#fff;border:0;font-weight:bold}
@@ -24,14 +25,41 @@
   label.coche{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:17px}
   label.coche input{width:26px;height:26px}
   .carte{border:1px solid #ccc;border-radius:10px;padding:10px;margin:8px 0}
-  .alerte{background:#ffd6d6;border:2px solid #c00}
+  .alerte{background:#ffd6d6;border:3px solid #c00}
+  .feu{background:#ffe9d6;border:3px solid #e67e00}
+  .hors{background:#eee;border:2px dashed #777;color:#444}
   .ok{background:#dff3d0}
   .secu{background:#fff3cd;border:3px solid #c90;font-size:19px;line-height:1.4}
-  #message{position:sticky;top:0;padding:12px;border-radius:10px;font-weight:bold;display:none;white-space:pre-line}
+  /* Champ obligatoire non rempli */
+  .manque{border:3px solid #c00 !important;background:#ffe5e5 !important}
+  #message{position:sticky;top:0;z-index:5;padding:12px;border-radius:10px;font-weight:bold;display:none;white-space:pre-line}
   section{display:none}
   /* Éléments réservés à l'administrateur : cachés pour les enseignants */
   .admin{display:none}
   body.admin-role .admin{display:block}
+  /* Tableau de bord */
+  .cadre{border:5px solid;border-radius:14px;padding:12px;margin:10px 0}
+  .cadre h2{margin:0 0 6px;font-size:24px}
+  .cadre.rouge{border-color:#c00;background:#ffe0e0}
+  .cadre.rouge h2{color:#c00}
+  .cadre.orange{border-color:#e67e00;background:#fff0d9}
+  .cadre.orange h2{color:#b85f00}
+  .cadre.vert{border-color:#2e8b2e;background:#e3f5da}
+  .cadre.vert h2{color:#2e8b2e}
+  .cadre.neutre{border-color:#1d2f5c;background:#eef1fa}
+  .total{background:#1d2f5c;color:#fff;text-align:center;border-radius:14px;padding:16px;margin:10px 0}
+  .total .titre{font-size:18px;font-weight:bold;letter-spacing:1px}
+  .total .nombre{font-size:84px;font-weight:bold;line-height:1.05}
+  .total .detail{font-size:18px}
+  .total .petit{font-size:14px;color:#dbe4ff !important;opacity:1;margin-top:6px}
+  .puces span{display:inline-block;background:#fff;border:2px solid #b85f00;border-radius:20px;padding:4px 12px;margin:3px;font-weight:bold}
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .grille .carte{margin:0}
+  .nomClasse{font-size:20px;font-weight:bold}
+  .effectifs{font-size:17px;margin:4px 0}
+  .manq{font-weight:bold;color:#c00;margin:4px 0}
+  .etiquette{font-size:12px;font-weight:bold;text-transform:uppercase}
+  .petit{font-size:13px;color:#555}
 </style>
 </head>
 <body>
@@ -92,18 +120,35 @@
   <button onclick="montrer('accueil')">RETOUR</button>
 </section>
 
+<section id="fin">
+  <h1 style="color:#2e8b2e">✔ FIN D'ALERTE</h1>
+  <div class="carte ok" style="font-size:21px;line-height:1.4">
+    <b>L'alerte est terminée.</b><br>
+    Suivez les consignes de la direction.
+  </div>
+  <button class="jaune" onclick="montrer('accueil')">OK</button>
+</section>
+
 <section id="tableau">
   <h1>Tableau de bord</h1>
   <div id="contenu"></div>
   <button onclick="voirTableau()">ACTUALISER</button>
   <button class="admin" onclick="admin('EXERCICE')">Admin : c'est un exercice</button>
   <button class="admin" onclick="admin('ALERTE RÉELLE')">Admin : alerte réelle</button>
+  <div id="choixFin" class="cadre orange" style="display:none">
+    <h2>Avant d'envoyer le compte rendu</h2>
+    <p>De quel type d'alerte s'agit-il ? Cette mention figurera sur le rapport et dans l'e-mail.</p>
+    <button onclick="admin('FIN', 'EXERCICE')">C'était un EXERCICE</button>
+    <button class="rouge" onclick="admin('FIN', 'ALERTE RÉELLE')">C'était une ALERTE RÉELLE</button>
+  </div>
   <button class="admin jaune" onclick="admin('FIN')">Admin : FIN D'ALERTE et envoi</button>
   <button onclick="montrer('accueil')">RETOUR</button>
 </section>
 
 <script>
 var code = '', role = '', requete = '', edition = '', mesIds = [], minuteur = null;
+var veilleId = null, alerteVue = false, dernierMode = '';
+var OBLIGATOIRES = ['statut', 'classe', 'lieu', 'eleves', 'adultes', 'manquants'];
 function $(id) { return document.getElementById(id); }
 
 /* Mémoire du téléphone : jamais indispensable (elle peut être vide ou bloquée). */
@@ -127,14 +172,15 @@ function message(texte, couleur) {
 function montrer(id) {
   clearInterval(minuteur);
   if (id === 'tableau' && role !== 'admin') id = 'accueil'; // le serveur refuse aussi
+  document.body.classList.toggle('large', id === 'tableau');
   document.querySelectorAll('section').forEach(function (s) { s.style.display = s.id === id ? 'block' : 'none'; });
   if (id === 'accueil') $('btnMes').style.display = mesIds.length ? 'block' : 'none';
   message('');
   window.scrollTo(0, 0);
 }
-function serveur(nom, args, succes, echec) {
+function serveur(nom, args, succes, echec, silencieux) {
   function erreur(texte) {
-    message('ÉCHEC : ' + texte, '#ffb3b3');
+    if (!silencieux) message('ÉCHEC : ' + texte, '#ffb3b3');
     if (echec) echec();
   }
   if (!window.ALERTE_API || window.ALERTE_API.indexOf('https://script.google.com/') !== 0) {
@@ -161,19 +207,21 @@ function remplir(id, invite, valeurs) {
   s.add(new Option(invite, ''));
   valeurs.forEach(function (v) { s.add(new Option(v, v)); });
 }
+function el(tag, classe, texte, parent) {
+  var e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte !== undefined && texte !== null) e.textContent = texte;
+  if (parent) parent.appendChild(e);
+  return e;
+}
 function bouton(parent, texte, action) {
-  var b = document.createElement('button');
-  b.textContent = texte;
+  var b = el('button', '', texte, parent);
   b.onclick = action;
-  parent.appendChild(b);
   return b;
 }
 function carte(texte, classe, zone) {
-  var d = document.createElement('div');
-  d.className = 'carte ' + (classe || '');
+  var d = el('div', 'carte ' + (classe || ''), texte, zone || $('contenu'));
   d.style.whiteSpace = 'pre-line';
-  d.textContent = texte;
-  (zone || $('contenu')).appendChild(d);
   return d;
 }
 
@@ -183,16 +231,45 @@ function connecter() {
   message('Connexion...');
   serveur('connexion', [code], function (r) {
     role = r.role;
-    document.body.className = role === 'admin' ? 'admin-role' : '';
+    document.body.classList.toggle('admin-role', role === 'admin');
     // Le code administrateur n'est jamais gardé sur le téléphone.
     memoire(role === 'admin' ? '' : code);
     remplir('classe', 'Votre classe...', r.classes);
     remplir('lieu', 'Où êtes-vous ?', r.lieux);
     montrer('accueil');
+    if (mesIds.length) demarrerVeille(false);
   }, function () { $('connexion').style.display = 'block'; });
 }
 
+/* ---------- Fin d'alerte : les téléphones qui ont déclaré sont prévenus ---------- */
+function demarrerVeille(certain) {
+  if (veilleId) return;
+  alerteVue = !!certain;
+  veilleId = setInterval(verifierFin, 15000);
+  if (!certain) verifierFin();
+}
+function arreterVeille() {
+  clearInterval(veilleId);
+  veilleId = null;
+  alerteVue = false;
+}
+function verifierFin() {
+  serveur('etatAlerte', [code], function (r) {
+    if (r.ouvert) { alerteVue = true; return; }
+    var etait = alerteVue;
+    arreterVeille();
+    mesIds = [];
+    sauverIds();
+    if (!etait) return;   // alerte déjà terminée avant l'ouverture de cette page : rien à annoncer
+    montrer('fin');
+    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {}
+  }, null, true);
+}
+
 /* ---------- Déclaration ---------- */
+function surligner(ids) {
+  OBLIGATOIRES.forEach(function (c) { $(c).classList.toggle('manque', ids.indexOf(c) >= 0); });
+}
 function majEdition() {
   $('titreDecl').textContent = edition ? 'Corriger ma déclaration' : 'Ma déclaration';
   $('envoyer').textContent = edition ? 'ENREGISTRER LA CORRECTION' : 'VALIDER';
@@ -207,6 +284,7 @@ function preparerNouvelle() {
   $('feu').checked = false;
   $('dg').checked = false;
   $('conflit').textContent = '';
+  surligner([]);
   majEdition();
 }
 function ouvrirDeclaration() {
@@ -246,9 +324,11 @@ function corriger(x) {
   montrer('declaration');
 }
 function envoyer(choix) {
-  var champs = ['statut', 'classe', 'lieu', 'eleves', 'adultes', 'manquants'];
-  if (champs.some(function (c) { return $(c).value === ''; })) {
-    return message('Remplissez : statut, classe, lieu, élèves, adultes et manquants.');
+  var vides = OBLIGATOIRES.filter(function (c) { return $(c).value === ''; });
+  surligner(vides);
+  if (vides.length) {
+    try { $(vides[0]).scrollIntoView(); $(vides[0]).focus(); } catch (e) {}
+    return message('Complétez les champs entourés en rouge.');
   }
   if (!requete) requete = Date.now() + '-' + Math.random();
   var choixEff = choix || edition;
@@ -275,6 +355,7 @@ function envoyer(choix) {
     mesIds.push(r.id);
     sauverIds();
     preparerNouvelle();
+    demarrerVeille(true);
     voirMesDeclarations(true, !!ancien);
   }, function () {
     $('envoyer').disabled = false;
@@ -314,8 +395,9 @@ function voirMesDeclarations(apres, correction) {
 /* ---------- Déconnexion et accès administrateur ---------- */
 function deconnexion() {
   clearInterval(minuteur);
+  arreterVeille();
   code = ''; role = '';
-  document.body.className = '';
+  document.body.classList.remove('admin-role');
   memoire('');                       // le téléphone n'ouvrira plus l'application tout seul
   preparerNouvelle();
   ['statut', 'nom', 'lieu'].forEach(function (c) { $(c).value = ''; });
@@ -334,13 +416,13 @@ function entrerAdmin() {
   serveur('connexion', [c], function (r) {
     if (r.role !== 'admin') return message("Ce n'est pas le code administrateur.", '#ffb3b3');
     code = c; role = 'admin';        // gardé seulement en mémoire vive, jamais sur le téléphone
-    document.body.className = 'admin-role';
+    document.body.classList.add('admin-role');
     $('codeAdmin').value = '';
     voirTableau();
   });
 }
 
-/* ---------- Administrateur ---------- */
+/* ---------- Tableau de bord (administrateur) ---------- */
 function voirTableau() {
   if (role !== 'admin') return;
   montrer('tableau');
@@ -349,29 +431,79 @@ function voirTableau() {
 }
 function actualiser() {
   serveur('tableauDeBord', [code], function (s) {
-    $('contenu').textContent = '';
-    if (!s.ouvert) return carte('Aucune alerte en cours.');
-    carte(s.mode + '\nDébut : ' + s.debut + '\nActualisé à ' + new Date().toLocaleTimeString('fr-FR'));
+    var z = $('contenu');
+    z.textContent = '';
+    if (!s.ouvert) { dernierMode = ''; return carte('Aucune alerte en cours.'); }
+    dernierMode = s.mode;
+    var precise = s.mode === 'EXERCICE' || s.mode === 'ALERTE RÉELLE';
+
+    // En-tête : type d'alerte
+    var tete = el('div', 'cadre ' + (precise ? 'neutre' : 'orange'), null, z);
+    el('h2', '', precise ? s.mode : "TYPE D'ALERTE À PRÉCISER", tete);
+    if (!precise) el('div', '', "Exercice ou alerte réelle ? Choisissez avec les boutons en bas de page (obligatoire avant l'envoi du compte rendu).", tete);
+    el('div', 'petit', 'Début : ' + s.debut + ' - actualisé à ' + new Date().toLocaleTimeString('fr-FR'), tete);
+
+    // Nombre total de personnes dans l'établissement
+    var t = el('div', 'total', null, z);
+    el('div', 'titre', "PERSONNES DANS L'ÉTABLISSEMENT", t);
+    el('div', 'nombre', String(s.personnes), t);
+    el('div', 'detail', s.eleves + ' élèves + ' + s.adultes + ' adultes', t);
+    if (s.nbHors) el('div', 'petit', 'Non comptés (hors établissement) : ' + s.horsEleves + ' élèves, ' + s.horsAdultes + ' adultes', t);
+
+    // Feu / fumée
     s.lignes.filter(function (x) { return x.feu; }).forEach(function (x) {
-      carte('🔥 FEU / FUMÉE : ' + x.lieu + ' - ' + x.classe + ' à ' + x.heure, 'alerte');
+      var f = el('div', 'cadre rouge', null, z);
+      el('h2', '', '🔥 FUMÉE OU FLAMMES : ' + x.lieu, f);
+      el('div', '', x.classe + ' à ' + x.heure, f);
     });
-    carte('MANQUANTS : ' + s.manquants + '\nÉlèves : ' + s.eleves + ' - Adultes : ' + s.adultes, s.manquants ? 'alerte' : '');
-    if (s.sansDeclaration.length) {
-      carte('SANS DÉCLARATION (' + s.sansDeclaration.length + ') :\n' + s.sansDeclaration.join(', '), 'alerte');
+
+    // Manquants
+    var avec = s.lignes.filter(function (x) { return x.manquants > 0; });
+    var m = el('div', 'cadre ' + (s.manquants ? 'rouge' : 'vert'), null, z);
+    el('h2', '', 'MANQUANTS : ' + s.manquants, m);
+    if (!avec.length) el('div', '', 'Aucun manquant déclaré', m);
+    avec.forEach(function (x) {
+      el('div', '', x.classe + (x.hors ? ' (hors établissement)' : '') + ' : ' + x.manquants + ' - ' + (x.noms || 'noms non précisés'), m);
+    });
+
+    // Classes sans déclaration
+    var sd = el('div', 'cadre ' + (s.sansDeclaration.length ? 'orange' : 'vert'), null, z);
+    el('h2', '', 'CLASSES SANS DÉCLARATION : ' + s.sansDeclaration.length, sd);
+    if (!s.sansDeclaration.length) el('div', '', 'Toutes les classes ont déclaré', sd);
+    else {
+      var puces = el('div', 'puces', null, sd);
+      s.sansDeclaration.forEach(function (c) { el('span', '', c, puces); });
     }
-    s.lignes.forEach(function (x) {
-      carte(x.classe + (x.dg ? ' (demi-groupe)' : '') + ' - ' + x.lieu + '\n' + x.eleves + ' élèves, ' + x.adultes +
-        ' adulte(s), ' + x.manquants + ' manquant(s)\n' + [x.noms, x.commentaire].filter(String).join(' - ') +
-        '\n' + (x.nom || x.statut) + ' à ' + x.heure, x.manquants ? 'alerte' : 'ok');
+
+    // Les classes en colonnes, dans l'ordre habituel des classes
+    var rang = function (c) { var i = s.classesOrdre.indexOf(c); return i < 0 ? 999 : i; };
+    var grille = el('div', 'grille', null, z);
+    s.lignes.slice().sort(function (a, b) { return rang(a.classe) - rang(b.classe); }).forEach(function (x) {
+      var c = el('div', 'carte ' + (x.manquants ? 'alerte' : x.feu ? 'feu' : x.hors ? 'hors' : 'ok'), null, grille);
+      el('div', 'nomClasse', x.classe + (x.dg ? ' (demi-groupe)' : ''), c);
+      if (x.hors) el('div', 'etiquette', 'Hors établissement - non compté', c);
+      el('div', '', x.lieu, c);
+      el('div', 'effectifs', x.eleves + ' élèves - ' + x.adultes + ' adulte(s)', c);
+      if (x.manquants) el('div', 'manq', x.manquants + ' MANQUANT(S) : ' + (x.noms || 'noms non précisés'), c);
+      if (x.feu) el('div', 'manq', '🔥 FEU / FUMÉE', c);
+      if (x.commentaire) el('div', '', x.commentaire, c);
+      el('div', 'petit', (x.nom || x.statut) + ' à ' + x.heure, c);
     });
   });
 }
-function admin(action) {
+function admin(action, type) {
   if (role !== 'admin') return;
   if (action === 'FIN') {
+    var mode = type || '';
+    if (!mode && dernierMode !== 'EXERCICE' && dernierMode !== 'ALERTE RÉELLE') {
+      $('choixFin').style.display = 'block';   // le type d'alerte est obligatoire avant l'envoi
+      $('choixFin').scrollIntoView();
+      return;
+    }
     if (!confirm("Terminer l'alerte et envoyer le compte rendu ? Vérifiez les classes sans déclaration.")) return;
+    $('choixFin').style.display = 'none';
     message('Envoi du compte rendu...');
-    serveur('finAlerte', [code], function () { message('Compte rendu envoyé.', '#c9efb0'); actualiser(); });
+    serveur('finAlerte', [code, mode], function () { message('Compte rendu envoyé.', '#c9efb0'); actualiser(); });
   } else {
     serveur('definirMode', [code, action], actualiser);
   }
@@ -382,6 +514,11 @@ function admin(action) {
   chargerIds();
   $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') connecter(); });
   $('codeAdmin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrerAdmin(); });
+  OBLIGATOIRES.forEach(function (c) {
+    ['input', 'change'].forEach(function (ev) { $(c).addEventListener(ev, function () { $(c).classList.remove('manque'); }); });
+  });
+  // Au retour sur l'application (téléphone déverrouillé), on vérifie tout de suite si l'alerte est terminée.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && veilleId) verifierFin(); });
   montrer('connexion');
   var c = memoire();
   if (c) { $('code').value = c; connecter(); }
